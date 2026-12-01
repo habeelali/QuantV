@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBAZ4205 IO Reference</title>
+<style>
+  :root{--ink:#1d232b;--muted:#5d6672;--line:#d6dbe1;--head:#f1f4f7;--accent:#0b6bcb;
+        --ps:#e8f1fb;--pl:#eaf6ee;--pwr:#fdecec;--gnd:#eceef1;--ok:#1a7f37;--warn:#9a6700}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:24px 16px 40px}
+  h1{font-size:22px;margin:0 0 2px}
+  h2{font-size:15px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+  h3{font-size:13px;margin:16px 0 6px}
+  .sub{color:var(--muted);margin:0 0 14px}
+  table{border-collapse:collapse;width:100%;margin:4px 0 10px}
+  th,td{border:1px solid var(--line);padding:3px 7px;text-align:left;vertical-align:top}
+  th{background:var(--head);font-weight:600}
+  td.pin{font-family:Consolas,"Courier New",monospace;font-weight:600;white-space:nowrap}
+  code{font-family:Consolas,"Courier New",monospace;background:#f4f6f8;padding:0 3px;border-radius:3px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .card{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:9px;border:1px solid;white-space:nowrap}
+  .v{color:var(--ok);border-color:var(--ok)} .s{color:var(--warn);border-color:var(--warn)}
+  .ps{background:var(--ps)} .pl{background:var(--pl)}
+  .hdr td{width:50%;font-family:Consolas,"Courier New",monospace;font-size:12px}
+  .hdr td.pwr{background:var(--pwr)} .hdr td.gnd{background:var(--gnd)} .hdr td.sig{background:var(--pl)}
+  .hdr td b{display:inline-block;width:22px;color:var(--muted)}
+  .note{color:var(--muted);font-size:12px}
+  .legend span{margin-right:12px}
+  @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  @media print{main{padding:0;max-width:none}h2{break-after:avoid}table,.card{break-inside:avoid}body{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<h1>EBAZ4205 (Zynq-7010) IO reference</h1>
+<p class="sub">Part <code>xc7z010clg400-1</code> · PS (MIO) and PL (FPGA) pin mapping, headers, clocks, memory, boot straps, PS settings ·
+<span class="legend"><span class="tag v">verified</span> worked on this board in this project &nbsp; <span class="tag s">schematic</span> from the board schematic / Zynq datasheet, check before relying on it</span></p>
+
+<h2>1. Board at a glance</h2>
+<table>
+<tr><th style="width:22%">Item</th><th>Detail</th><th style="width:12%">Status</th></tr>
+<tr><td>SoC</td><td>Xilinx XC7Z010-1CLG400 (2× Cortex-A9 @ 667 MHz, 17,600 LUTs, 60 BRAM36, 80 DSP)</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>DDR3</td><td>EM6GD16EWKG, 256 MB, 16-bit, on the PS DDR controller (use part <code>MT41K128M16 JT-125</code> settings, 533 MHz)</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>NAND flash</td><td>W29N01HV, 128 MB, 8-bit, on PS MIO (SMC)</td><td><span class="tag s">schematic</span></td></tr>
+<tr><td>Ethernet PHY</td><td>IP101GA, 10/100, <b>MII wired to PL pins</b> (not MIO): use a PL MAC, or PS GEM0 through EMIO</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>PS clock</td><td>X8, 33.333 MHz → PS_CLK (E7)</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>PHY clock</td><td>Y3 25 MHz crystal, often <b>not fitted</b>; then feed 25 MHz from PS FCLK3 out of pin <b>U18</b></td><td><span class="tag v">verified</span></td></tr>
+<tr><td>PL oscillator</td><td>X5 footprint on pin N18, <b>not fitted</b>: clock PL logic from the PS FCLKs</td><td><span class="tag s">schematic</span></td></tr>
+<tr><td>Power in</td><td>J4 (2×3, 4.2 mm) 12 V; DATA1–3 header supply pins are diode-OR'd onto the input (VCC-DATAx)</td><td><span class="tag s">schematic</span></td></tr>
+<tr><td>IO voltage</td><td>All PL user pins: <code>LVCMOS33</code> (banks 34/35 at 3.3 V)</td><td><span class="tag v">verified</span></td></tr>
+</table>
+
+<h2>2. PS side: MIO pins</h2>
+<table>
+<tr><th style="width:9%">MIO</th><th style="width:9%">Pkg pin</th><th style="width:26%">Function on this board</th><th>Notes</th><th style="width:11%">Status</th></tr>
+<tr class="ps"><td class="pin">0</td><td class="pin">E6</td><td>NAND CS#</td><td rowspan="2">NAND flash U12. Zynq NAND MIO map: 0 CS, 2 ALE, 3 WE#, 4 IO2, 5 IO0, 6 IO1, 7 CLE, 8 RE#, 9 IO4, 10 IO5, 11 IO6, 12 IO7, 13 IO3, 14 BUSY. Disable pull-ups on MIO 0 and 14.</td><td><span class="tag s">schematic</span></td></tr>
+<tr class="ps"><td class="pin">2–14</td><td class="pin">-</td><td>NAND data / control</td><td><span class="tag s">schematic</span></td></tr>
+<tr class="ps"><td class="pin">3–6</td><td class="pin">D6 B7 A6 A5</td><td>Boot-mode / PLL straps (shared with NAND)</td><td>Board straps set the boot source (section 6).</td><td><span class="tag s">schematic</span></td></tr>
+<tr class="ps"><td class="pin">20</td><td class="pin">A17</td><td>Button <b>S2</b></td><td>To GND when pressed, 10 kΩ pull-up + 1 µF (read as GPIO, active low).</td><td><span class="tag s">schematic</span></td></tr>
+<tr class="ps"><td class="pin">24</td><td class="pin">A16</td><td><b>UART1 TX</b> → header J7</td><td>Linux console used here: 115200 8N1.</td><td><span class="tag v">verified</span></td></tr>
+<tr class="ps"><td class="pin">25</td><td class="pin">F15</td><td><b>UART1 RX</b> ← header J7</td><td></td><td><span class="tag v">verified</span></td></tr>
+<tr class="ps"><td class="pin">32</td><td class="pin">A14</td><td>Button <b>S3</b> (footprint, not fitted)</td><td>Same circuit as S2.</td><td><span class="tag s">schematic</span></td></tr>
+<tr class="ps"><td class="pin">34</td><td class="pin">A12</td><td>SD card detect</td><td>Enable "SD0 CD" on MIO 34 in the PS config.</td><td><span class="tag v">verified</span></td></tr>
+<tr class="ps"><td class="pin">40</td><td class="pin">D14</td><td>SD0 CLK</td><td rowspan="6">TF/micro-SD slot. 4-bit, no write-protect / power pins.</td><td rowspan="6"><span class="tag v">verified</span></td></tr>
+<tr class="ps"><td class="pin">41</td><td class="pin">C17</td><td>SD0 CMD</td></tr>
+<tr class="ps"><td class="pin">42</td><td class="pin">E12</td><td>SD0 D0</td></tr>
+<tr class="ps"><td class="pin">43</td><td class="pin">A9</td><td>SD0 D1</td></tr>
+<tr class="ps"><td class="pin">44</td><td class="pin">F13</td><td>SD0 D2</td></tr>
+<tr class="ps"><td class="pin">45</td><td class="pin">B15</td><td>SD0 D3</td></tr>
+<tr class="ps"><td class="pin">others</td><td class="pin">-</td><td>Not connected</td><td>MIO 1, 15–19, 21–23, 26–31, 33, 35–39, 46–53 are free/unrouted (some go to unfitted footprints).</td><td><span class="tag s">schematic</span></td></tr>
+</table>
+
+<h2>3. PL side: FPGA pins (all <code>LVCMOS33</code>)</h2>
+<div class="grid2">
+<div>
+<h3>Ethernet PHY IP101GA (MII)</h3>
+<table>
+<tr><th>Signal</th><th>Pin</th><th>Dir (FPGA)</th></tr>
+<tr class="pl"><td>RX_CLK</td><td class="pin">U14</td><td>in (clock-capable)</td></tr>
+<tr class="pl"><td>RX_DV</td><td class="pin">W16</td><td>in</td></tr>
+<tr class="pl"><td>RXD0 / 1 / 2 / 3</td><td class="pin">Y16 V16 V17 Y17</td><td>in</td></tr>
+<tr class="pl"><td>TX_CLK</td><td class="pin">U15</td><td>in (N side: needs <code>CLOCK_DEDICATED_ROUTE FALSE</code>)</td></tr>
+<tr class="pl"><td>TX_EN</td><td class="pin">W19</td><td>out</td></tr>
+<tr class="pl"><td>TXD0 / 1 / 2 / 3</td><td class="pin">W18 Y18 V18 Y19</td><td>out</td></tr>
+<tr class="pl"><td>MDC</td><td class="pin">W15</td><td>out</td></tr>
+<tr class="pl"><td>MDIO</td><td class="pin">Y14</td><td>inout</td></tr>
+<tr class="pl"><td>25 MHz ref (if Y3 missing)</td><td class="pin">U18</td><td>out (from FCLK3)</td></tr>
+</table>
+<p class="note">MII timing used here: RXD/RX_DV valid 10 ns around RX_CLK rise; TXD/TX_EN 15 ns setup to TX_CLK. PHY autonegotiates from straps (MDIO optional). Verified at 100 Mbit/s.</p>
+</div>
+<div>
+<h3>LEDs, fans, misc</h3>
+<table>
+<tr><th>Function</th><th>Pin</th><th>Notes</th></tr>
+<tr class="pl"><td>LED6 red</td><td class="pin">W14</td><td>Active high (150 Ω). <span class="tag v">verified</span></td></tr>
+<tr class="pl"><td>LED6 green</td><td class="pin">W13</td><td>Active high (150 Ω). <span class="tag v">verified</span></td></tr>
+<tr class="pl"><td>Fan J5 tach (speed)</td><td class="pin">V15</td><td>Input through opto EL817</td></tr>
+<tr class="pl"><td>Fan J5 PWM</td><td class="pin">V12</td><td>Output through opto PC817</td></tr>
+<tr class="pl"><td>Fan J3 tach (speed)</td><td class="pin">V13</td><td>Input through opto EL817</td></tr>
+<tr class="pl"><td>Fan J3 PWM</td><td class="pin">U12</td><td>Output through opto PC817</td></tr>
+<tr class="pl"><td>U30 input</td><td class="pin">W20</td><td>Sensor input via U30 (often unfitted) <span class="tag s">schematic</span></td></tr>
+<tr class="pl"><td>PL clock (X5, unfitted)</td><td class="pin">N18</td><td>Only if you solder an oscillator</td></tr>
+</table>
+<p class="note">Fan connectors J3/J5 are 4-pin 2.54 mm; opto-isolators invert/limit levels, so scope before driving loads. <span class="tag s">schematic</span></p>
+</div>
+</div>
+
+<h2>4. DATA1 / DATA2 / DATA3 headers (2×10, 2.0 mm pitch)</h2>
+<p class="note">Signal pins come from the board XDC (<span class="tag v">verified</span> pin numbers/package pins). Power/ground pins are read from the schematic (<span class="tag s">schematic</span>): pins 1–4 are the header supply (VCC-DATAx, diode-OR'd to the board input) and pins 10/12 are GND. <b>Measure with a meter before connecting anything to pins 1–4.</b> All signals have 22 Ω series resistors.</p>
+<div class="grid3">
+<div class="card"><h3>DATA1</h3>
+<table class="hdr">
+<tr><td class="pwr"><b>1</b>VCC-DATA1</td><td class="pwr"><b>2</b>VCC-DATA1</td></tr>
+<tr><td class="pwr"><b>3</b>VCC-DATA1</td><td class="pwr"><b>4</b>VCC-DATA1</td></tr>
+<tr><td class="sig"><b>5</b>A20</td><td class="sig"><b>6</b>H16</td></tr>
+<tr><td class="sig"><b>7</b>B19</td><td class="sig"><b>8</b>B20</td></tr>
+<tr><td class="sig"><b>9</b>C20</td><td class="gnd"><b>10</b>GND</td></tr>
+<tr><td class="sig"><b>11</b>H17</td><td class="gnd"><b>12</b>GND</td></tr>
+<tr><td class="sig"><b>13</b>D20</td><td class="sig"><b>14</b>D18</td></tr>
+<tr><td class="sig"><b>15</b>H18</td><td class="sig"><b>16</b>D19</td></tr>
+<tr><td class="sig"><b>17</b>F20</td><td class="sig"><b>18</b>E19</td></tr>
+<tr><td class="sig"><b>19</b>F19</td><td class="sig"><b>20</b>K17</td></tr>
+</table>
+<p class="note">H16, H17, K17 are clock-capable (MRCC/SRCC).</p></div>
+<div class="card"><h3>DATA2</h3>
+<table class="hdr">
+<tr><td class="pwr"><b>1</b>VCC-DATA2</td><td class="pwr"><b>2</b>VCC-DATA2</td></tr>
+<tr><td class="pwr"><b>3</b>VCC-DATA2</td><td class="pwr"><b>4</b>VCC-DATA2</td></tr>
+<tr><td class="sig"><b>5</b>G20</td><td class="sig"><b>6</b>J18</td></tr>
+<tr><td class="sig"><b>7</b>G19</td><td class="sig"><b>8</b>H20</td></tr>
+<tr><td class="sig"><b>9</b>J19</td><td class="gnd"><b>10</b>GND</td></tr>
+<tr><td class="sig"><b>11</b>K18</td><td class="gnd"><b>12</b>GND</td></tr>
+<tr><td class="sig"><b>13</b>K19</td><td class="sig"><b>14</b>J20</td></tr>
+<tr><td class="sig"><b>15</b>L16</td><td class="sig"><b>16</b>L19</td></tr>
+<tr><td class="sig"><b>17</b>M18</td><td class="sig"><b>18</b>L20</td></tr>
+<tr><td class="sig"><b>19</b>M20</td><td class="sig"><b>20</b>L17</td></tr>
+</table>
+<p class="note">K18, L16, L17 are clock-capable.</p></div>
+<div class="card"><h3>DATA3</h3>
+<table class="hdr">
+<tr><td class="pwr"><b>1</b>VCC-DATA3</td><td class="pwr"><b>2</b>VCC-DATA3</td></tr>
+<tr><td class="pwr"><b>3</b>VCC-DATA3</td><td class="pwr"><b>4</b>VCC-DATA3</td></tr>
+<tr><td class="sig"><b>5</b>M19</td><td class="sig"><b>6</b>N20</td></tr>
+<tr><td class="sig"><b>7</b>P18</td><td class="sig"><b>8</b>M17</td></tr>
+<tr><td class="sig"><b>9</b>N17</td><td class="gnd"><b>10</b>GND</td></tr>
+<tr><td class="sig"><b>11</b>P20</td><td class="gnd"><b>12</b>GND</td></tr>
+<tr><td class="sig"><b>13</b>R18</td><td class="sig"><b>14</b>R19</td></tr>
+<tr><td class="sig"><b>15</b>P19</td><td class="sig"><b>16</b>T20</td></tr>
+<tr><td class="sig"><b>17</b>U20</td><td class="sig"><b>18</b>T19</td></tr>
+<tr><td class="sig"><b>19</b>V20</td><td class="sig"><b>20</b>U19</td></tr>
+</table>
+<p class="note">N20, P19, P20, U19 are clock-capable.</p></div>
+</div>
+<p class="note">In this project the PL UART (DATA1 header) carried an extra console; the main console is the PS UART on J7.</p>
+
+<h2>5. Other headers</h2>
+<table>
+<tr><th style="width:12%">Header</th><th style="width:18%">Type</th><th>Pins</th><th style="width:11%">Status</th></tr>
+<tr><td>J7</td><td>4-pin UART</td><td>GND · UART1 TX (MIO24, from Zynq) · UART1 RX (MIO25, into Zynq) · NC. 3.3 V levels. Connect USB-serial RX→TX, TX→RX, GND→GND; check the pin-1 mark for order.</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>J8</td><td>2×7 JTAG</td><td>TMS, TCK, TDO, TDI (22 Ω series, 4.7 kΩ pull-ups), VCC 3.3 V, GND. Works with Xilinx cables and with an ESP32 XVC bridge (used here).</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>J4</td><td>2×3, 4.2 mm</td><td>12 V power input.</td><td><span class="tag s">schematic</span></td></tr>
+<tr><td>J3, J5</td><td>4-pin 2.54 mm</td><td>Fan headers (see PL table: PWM + tach through opto-isolators).</td><td><span class="tag s">schematic</span></td></tr>
+<tr><td>U25</td><td>RJ45</td><td>10/100 Ethernet from the IP101GA PHY.</td><td><span class="tag v">verified</span></td></tr>
+<tr><td>TF slot</td><td>micro-SD</td><td>PS SD0 (MIO 40–45), card detect MIO 34.</td><td><span class="tag v">verified</span></td></tr>
+</table>
+
+<h2>6. Boot source straps</h2>
+<div class="grid2">
+<div>
+<table>
+<tr><th>Boot source</th><th>IO0 (MIO5)</th><th>IO2 (MIO4)</th></tr>
+<tr><td>JTAG</td><td>0</td><td>0</td></tr>
+<tr><td>NAND (factory default)</td><td>0</td><td>1</td></tr>
+<tr><td>SD card</td><td>1</td><td>1</td></tr>
+</table>
+<p class="note">Set with strap resistors (schematic "FLash" table). <span class="tag s">schematic</span></p>
+</div>
+<div class="card">
+<b>This board:</b> the SLCR <code>BOOT_MODE</code> register reads <code>0x5</code> = <b>SD card</b> <span class="tag v">verified</span>. A <code>BOOT.BIN</code> (FSBL + bitstream + app) on a FAT32 card boots it standalone. Over JTAG you can always halt the ARM and load anything regardless of the straps.
+</div>
+</div>
+
+<h2>7. PS (ZYNQ7 IP) settings that make it work</h2>
+<table>
+<tr><th style="width:28%">Setting</th><th>Value</th></tr>
+<tr><td>Input clock</td><td>33.333 MHz (default)</td></tr>
+<tr><td>PLLs</td><td>CPU 1333.333 MHz (ARM 667 MHz), DDR 1066.667 MHz, IO 1400 MHz</td></tr>
+<tr><td>DDR3</td><td>Part <code>MT41K128M16 JT-125</code>, 16-bit, 533 MHz, high address <code>0x0FFFFFFF</code> (256 MB), CL 7, CWL 6, tRCD 7, tRP 7, tRC 48.75 ns, tRAS 35 ns, tFAW 40 ns, 3 bank / 14 row / 10 column bits, no ECC</td></tr>
+<tr><td>UART1</td><td>MIO 24..25, UART clock 100 MHz</td></tr>
+<tr><td>SD0</td><td>MIO 40..45, card detect MIO 34, no WP/power; SDIO clock 25–50 MHz</td></tr>
+<tr><td>NAND</td><td>MIO 0, 2..14, 8-bit; pull-ups off on MIO 0 and 14</td></tr>
+<tr><td>QSPI / USB / ENET0 on MIO</td><td>Off (Ethernet only via EMIO to the PL pins, or a PL MAC)</td></tr>
+<tr><td>GPIO</td><td>MIO GPIO on (for S2 on MIO 20)</td></tr>
+<tr><td>FCLK0</td><td>Your PL clock (50 MHz here)</td></tr>
+<tr><td>FCLK3</td><td>25 MHz to pin U18 if the board has no Y3 crystal (PHY reference)</td></tr>
+<tr><td>HP ports at 32-bit</td><td>After <code>ps7_init</code> also set AFI 32-bit mode: bit 0 of <code>0xF8008000</code> (read) and <code>0xF8008014</code> (write) for HP0 (+0x1000 per HP port), otherwise 32-bit writes land on the wrong byte lanes</td></tr>
+<tr><td>Board files</td><td>Community EBAZ4205 board files preset only DDR part/width, UART1, SD0, NAND, ENET0 via EMIO, MIO GPIO and the 2 LEDs; the rest above is manual</td></tr>
+</table>
+
+<h2>8. Zynq PS address map (most used)</h2>
+<div class="grid2">
+<table>
+<tr><th>Region</th><th>Address</th></tr>
+<tr><td>DDR (256 MB)</td><td class="pin">0x0000_0000–0x0FFF_FFFF</td></tr>
+<tr><td>M_AXI_GP0 (to PL)</td><td class="pin">0x4000_0000–0x7FFF_FFFF</td></tr>
+<tr><td>M_AXI_GP1 (to PL)</td><td class="pin">0x8000_0000–0xBFFF_FFFF</td></tr>
+<tr><td>UART1</td><td class="pin">0xE000_1000</td></tr>
+<tr><td>GPIO</td><td class="pin">0xE000_A000</td></tr>
+<tr><td>GEM0 (Ethernet)</td><td class="pin">0xE000_B000</td></tr>
+</table>
+<table>
+<tr><th>Region</th><th>Address</th></tr>
+<tr><td>SMC (NAND)</td><td class="pin">0xE000_E000 / 0xE100_0000</td></tr>
+<tr><td>SD0</td><td class="pin">0xE010_0000</td></tr>
+<tr><td>SLCR (clocks, resets, MIO)</td><td class="pin">0xF800_0000</td></tr>
+<tr><td>FPGA_RST_CTRL</td><td class="pin">0xF800_0240</td></tr>
+<tr><td>Devcfg (PCAP)</td><td class="pin">0xF800_7000</td></tr>
+<tr><td>OCM (high)</td><td class="pin">0xFFFC_0000–0xFFFF_FFFF</td></tr>
+</table>
+</div>
+
+<h2>9. Gotchas seen on this board</h2>
+<table>
+<tr><td style="width:28%">No PL clock</td><td>Nothing in the PL runs until <code>ps7_init</code> has started the FCLKs. Over JTAG, run <code>ps7_init</code> (from the exported <code>.xsa</code>) before or after programming the bitstream.</td></tr>
+<tr><td>Ethernet dead</td><td>PHY needs its 25 MHz reference: Y3 crystal, or FCLK3 on U18; the link only comes up once the PS is initialised.</td></tr>
+<tr><td>Garbage on J7</td><td>OpenSBI/firmware must use the real UART1 clock (100 MHz); a wrong clock-frequency in a device tree gives the wrong baud.</td></tr>
+<tr><td>Laptop link at 10 Mbit/s</td><td>The PHY sometimes negotiates 10 Mbit/s with a direct cable after a reload; forcing 100 Mbps Full on the PC side fixes it.</td></tr>
+</table>
+
+<p class="note" style="margin-top:22px">Sources: board schematic (EBAZ4205 SCH), community XDC files (xjtuecho/EBAZ4205 "Development" XDC, KeitetsuWorks project), EBAZ4205 board files, Zynq-7000 TRM (UG585) MIO/NAND mapping, and measurements on this board while bringing up quantv (November 2026). The schematic and XDC are at github.com/xjtuecho/EBAZ4205.</p>
+</main>
+</body>
+</html>

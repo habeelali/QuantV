@@ -1,0 +1,2 @@
+name: RV32
+desc: RV32 VHDL core board userland (fbvnc, overlay, post-build)

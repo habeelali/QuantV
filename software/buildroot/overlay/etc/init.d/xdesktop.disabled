@@ -1,0 +1,31 @@
+#!/bin/sh
+# X desktop shown through the FPGA framebuffer streamer: Xvfb :0 (640x480x16)
+# with twm, xterm and xeyes; xfbsync copies what X redraws into /dev/fb0, which
+# the PL Ethernet block streams to the PC viewer (scripts/rvview.py), and
+# rvinput takes the viewer's keyboard/mouse (UDP 5005). x11vnc and fbvnc are
+# installed but not started: they cost CPU even when nobody is connected.
+case "$1" in
+  start)
+    printf "Starting X desktop: "
+    Xvfb :0 -screen 0 640x480x16 -nolisten tcp -dpi 75 > /var/log/Xvfb.log 2>&1 &
+    i=0; while [ ! -S /tmp/.X11-unix/X0 ] && [ $i -lt 120 ]; do sleep 1; i=$((i+1)); done
+    [ -S /tmp/.X11-unix/X0 ] || { echo "FAIL (Xvfb)"; exit 1; }
+    export DISPLAY=:0 HOME=/root
+    # The X screen owns /dev/fb0 now: stop the text console drawing there.
+    for c in /sys/class/vtconsole/vtcon*; do
+      grep -q "frame buffer" $c/name 2> /dev/null && echo 0 > $c/bind
+    done
+    xsetroot -solid '#2b4a6b'
+    twm > /var/log/twm.log 2>&1 &
+    xterm -geometry 80x24+8+8 -title "rv32 shell" > /dev/null 2>&1 &
+    xeyes -geometry 120x80-8-8 > /dev/null 2>&1 &
+    xfbsync :0 /dev/fb0 > /var/log/xfbsync.log 2>&1 &
+    rvinput :0 > /var/log/rvinput.log 2>&1 &
+    echo "OK"
+    ;;
+  stop)
+    printf "Stopping X desktop: "
+    killall rvinput xfbsync xeyes xterm twm Xvfb 2> /dev/null; echo "OK"
+    ;;
+  restart) "$0" stop; "$0" start ;;
+esac

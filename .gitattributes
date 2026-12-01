@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.bit binary
+*.xsa binary
+*.pdf binary
+*.png binary

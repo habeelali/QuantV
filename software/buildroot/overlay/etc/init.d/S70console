@@ -1,0 +1,17 @@
+#!/bin/sh
+# Text console on the framebuffer (tty1), streamed to the PC by the FPGA
+# Ethernet block (rtl/rv32_fb_stream.vhd, viewer scripts/rvview.py). rvinput
+# turns the viewer's keys (UDP 5005) into a uinput keyboard for the console.
+# The X desktop (xdesktop.disabled) can be started by hand instead.
+case "$1" in
+  start)
+    printf "Starting rvinput: "
+    rvinput > /var/log/rvinput.log 2>&1 &
+    echo "OK"
+    ;;
+  stop)
+    printf "Stopping rvinput: "
+    killall rvinput 2> /dev/null; echo "OK"
+    ;;
+  restart) "$0" stop; "$0" start ;;
+esac

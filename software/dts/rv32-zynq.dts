@@ -1,0 +1,80 @@
+/dts-v1/;
+
+/* Production-profile contract: PL peripherals, one RISC-V hart, no ARM services.
+ * DDR initialization/electrical parameters and board UART pins remain unverified.
+ * Kernel/initramfs images are not supplied by this DT build. */
+/ {
+    #address-cells = <1>;
+    #size-cells = <1>;
+    compatible = "quantv,rv32-zynq";
+    model = "Custom RV32IMA PL SoC on Zynq-7010";
+    aliases { serial0 = &uart0; ethernet0 = &eth0; };
+    chosen { stdout-path = "serial0:115200n8"; bootargs = "console=ttyS0,115200 earlycon"; };
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <1000000>;
+        cpu0: cpu@0 {
+            device_type = "cpu";
+            reg = <0>;
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv32ima_zicsr_zifencei";
+            riscv,isa-base = "rv32i";
+            riscv,isa-extensions = "i", "m", "a", "zicsr", "zifencei";
+            mmu-type = "riscv,sv32";
+            clock-frequency = <50000000>;
+            cpu_intc: interrupt-controller {
+                #interrupt-cells = <1>;
+                #address-cells = <0>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+            };
+        };
+    };
+    memory@8000000 { device_type = "memory"; reg = <0x08000000 0x08000000>; };
+    /* OpenSBI adds its exact protected firmware reservations before handoff. */
+    soc {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        compatible = "simple-bus";
+        ranges;
+        clint@2000000 {
+            compatible = "sifive,clint0", "riscv,clint0";
+            reg = <0x02000000 0x00010000>;
+            interrupts-extended = <&cpu_intc 3 &cpu_intc 7>;
+        };
+        plic: interrupt-controller@40000000 {
+            compatible = "sifive,plic-1.0.0", "riscv,plic0";
+            reg = <0x40000000 0x04000000>;
+            #address-cells = <0>;
+            #interrupt-cells = <1>;
+            interrupt-controller;
+            riscv,ndev = <8>;
+            interrupts-extended = <&cpu_intc 11 &cpu_intc 9>;
+        };
+        uart0: serial@10001000 {
+            compatible = "ns16550a";
+            reg = <0x10001000 0x1000>;
+            reg-shift = <2>;
+            reg-io-width = <4>;
+            clock-frequency = <50000000>;
+            current-speed = <115200>;
+            interrupt-parent = <&plic>;
+            interrupts = <1>;
+        };
+        /* Original VHDL MII MAC (rtl/rv32_eth_mac.vhd), LiteEth register layout:
+         * 4 receive + 2 transmit 2 KB slots in its buffer window. */
+        eth0: ethernet@10020000 {
+            compatible = "litex,liteeth";
+            reg = <0x10020000 0x100>, <0x10028000 0x3000>;
+            reg-names = "mac", "buffer";
+            litex,rx-slots = <4>;
+            litex,tx-slots = <2>;
+            litex,slot-size = <0x800>;
+            local-mac-address = [02 00 00 00 00 02];
+            interrupt-parent = <&plic>;
+            interrupts = <2>;
+        };
+    };
+};

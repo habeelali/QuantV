@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantV datapath</title>
+<style>
+  :root {
+    --ink: #2b3440; --sub: #59636e; --line: #b9c1c9; --page: #f4f5f7; --panel: #ffffff;
+    --accent: #1f6fb0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink);
+    font: 13px/1.4 Helvetica, Arial, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 16px;
+    background: var(--panel); border-bottom: 1px solid #dde1e5; position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 14px; margin: 0 10px 0 0; font-weight: 600; }
+  header .group { display: flex; gap: 6px; align-items: center; }
+  button, label.btn { font: inherit; padding: 4px 10px; border: 1px solid #c6ccd2; border-radius: 4px;
+    background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover, label.btn:hover { border-color: #8f99a3; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=file] { display: none; }
+  .hint { color: var(--sub); font-size: 12px; }
+  main { padding: 16px; overflow: auto; }
+  #stage { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: inline-block; }
+  #stage svg { display: block; }
+  .edit .blk { cursor: move; }
+  .edit .lbl { cursor: move; }
+  .hit { stroke: transparent; stroke-width: 9; fill: none; }
+  .edit .hit.h { cursor: ns-resize; }
+  .edit .hit.v { cursor: ew-resize; }
+  .edit .hit:hover { stroke: rgba(31,111,176,.18); }
+  .sel { outline: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>QuantV datapath</h1>
+  <div class="group">
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="grid">Grid</button>
+    <button id="editmode">Editing on</button>
+  </div>
+  <div class="group">
+    <button id="svg">Export SVG</button>
+    <button id="png">Export PNG</button>
+    <button id="json">Save layout</button>
+    <label class="btn">Load layout<input id="load" type="file" accept=".json,application/json"></label>
+    <button id="reset">Reset</button>
+  </div>
+  <span class="hint">Drag blocks, labels and wire segments. Double-click a block or label to edit its text.</span>
+</header>
+<main><div id="stage"></div></main>
+
+<script>
+"use strict";
+/* Datapath of rtl/rv32_ooo_core.vhd. Everything drawn comes from MODEL:
+ * blocks (boxes and muxes), wires (orthogonal point lists with a net name)
+ * and free text. Junction dots and crossing hops are computed from the
+ * geometry, so they stay right after any edit. */
+
+const W = 1800, H = 1080, SNAP = 5;
+const INK = "#2b3440", SUB = "#59636e";
+const FILL = { fetch: "#e6eff9", decode: "#e7f3e8", queue: "#fcf1dc", exec: "#f9e6e4",
+  mem: "#ece7f8", bus: "#e9edf1", commit: "#e2f1f1", mux: "#ffffff" };
+const NET_COLOR = { c0: "#c8442f", c1: "#8447b8", c2: "#1f6fb0", res: "#7a838c" };
+const RESULT = new Set(["c0", "c1", "c2", "res"]);
+
+function B(id, x, y, w, h, title, lines = [], kind = "exec", extra = {}) {
+  return Object.assign({ id, x, y, w, h, title, lines, kind }, extra);
+}
+function M(id, x, y, h, label, w = 25) { return { id, x, y, w, h, kind: "mux", title: label, lines: [] }; }
+let wid = 0;
+function Wr(pts, net, o = {}) { return Object.assign({ id: "w" + (wid++), pts: pts.map(p => [p[0], p[1]]), net }, o); }
+let tid = 0;
+function T(x, y, text, cls = "w", o = {}) { return Object.assign({ id: "t" + (tid++), x, y, text, cls }, o); }
+
+function defaultModel() {
+  wid = 0; tid = 0;
+  const blocks = [
+    // front end
+    M("pcmux", 40, 170, 120, "next PC", 24),
+    B("pc", 92, 210, 52, 40, "PC", [], "fetch"),
+    B("btb", 180, 110, 135, 60, "BTB", ["64 entries, 2-bit"], "fetch"),
+    B("itlb", 180, 205, 135, 50, "I-TLB", ["Sv32, 8 entries"], "fetch"),
+    B("icache", 180, 290, 135, 80, "I-cache", ["8 KiB, direct mapped", "32 B lines"], "fetch"),
+    B("fq", 355, 290, 56, 80, "", [], "fetch", { slots: 3, caption: ["FQ", "3 entries"] }),
+    // decode, rename
+    B("dec", 440, 300, 120, 50, "Decode", ["fields, op class"], "decode"),
+    B("map", 440, 395, 120, 60, "Map table", ["32 x (valid, ROB tag)"], "decode"),
+    B("arf", 440, 505, 120, 75, "Register file", ["32 x 32 bit", "2 read, 1 write"], "decode"),
+    M("opmux", 597, 395, 185, "operands"),
+    // queues
+    B("iq", 690, 140, 140, 110, "Issue queue", ["4 entries", "ALU, branch, M ops", "operands captured"], "queue"),
+    B("lq", 690, 290, 140, 60, "Load queue", ["2 entries"], "queue"),
+    B("sq", 690, 380, 140, 60, "Store queue", ["2 entries, + AMO, FENCE"], "queue"),
+    // execute
+    B("sel", 860, 160, 62, 80, "Select", ["oldest", "ready"], "exec"),
+    B("alu", 960, 110, 130, 70, "ALU / branch", ["add, shift, logic", "compare, target"], "exec"),
+    B("mul", 960, 205, 130, 70, "MUL / DIV", ["DSP multiply, 3 cycles", "radix-2 divide"], "exec"),
+    B("lsu", 960, 300, 130, 140, "Load/store unit", ["address adders", "ordering check", "translate, check", "one access at a time"], "exec"),
+    // memory
+    B("dtlb", 1140, 305, 120, 55, "D-TLB + PMP", ["Sv32, 8 entries"], "mem"),
+    B("sb", 1140, 395, 120, 70, "Store buffer", ["4 entries", "drains after commit"], "mem"),
+    B("amo", 1140, 495, 120, 55, "Atomic unit", ["AMO, LR/SC"], "mem"),
+    B("walk", 1140, 580, 120, 55, "Page walker", ["refills both TLBs", "sets A/D bits"], "mem"),
+    M("port", 1295, 310, 330, "data port"),
+    B("dcache", 1355, 410, 140, 115, "D-cache", ["8 KiB, direct mapped", "32 B lines", "write-combining", "line buffer"], "mem"),
+    B("c2r", 1395, 563, 60, 32, "c2 reg", [], "mem"),
+    // system
+    B("arb", 1570, 410, 120, 55, "Arbiter", ["data side first"], "bus"),
+    B("axi", 1570, 500, 120, 65, "AXI4 master", ["8-beat bursts", "posted writes"], "bus"),
+    B("ddr", 1570, 600, 120, 60, "PS DDR3", ["through S_AXI_HP0", "128 MiB window"], "bus"),
+    B("irqc", 1570, 785, 120, 70, "CLINT, PLIC", ["timer, software,", "external IRQs"], "bus"),
+    // commit
+    B("rob", 690, 785, 500, 72, "Reorder buffer", ["8 entries, the rename registers: pc, instruction, result, done, exception"], "commit", { cells: 8 }),
+    B("commit", 1220, 785, 95, 72, "Commit", ["1 per cycle", "precise traps"], "commit"),
+    B("csr", 1355, 785, 140, 72, "CSR file", ["M/S/U, PMP, satp", "traps, xRET"], "commit"),
+  ];
+
+  const wires = [
+    // front end
+    Wr([[64, 230], [92, 230]], "pc"),
+    Wr([[144, 230], [180, 230]], "pc"),
+    Wr([[162, 230], [162, 140], [180, 140]], "pc"),
+    Wr([[247, 255], [247, 290]], "ppc"),
+    Wr([[315, 330], [355, 330]], "insn"),
+    Wr([[220, 110], [220, 92], [22, 92], [22, 190], [40, 190]], "pred"),
+    // decode
+    Wr([[411, 330], [440, 330]], "insn2"),
+    Wr([[500, 350], [500, 395]], "dec"),
+    Wr([[440, 340], [424, 340], [424, 560], [440, 560]], "dec2"),
+    Wr([[560, 425], [597, 425]], "tag"),
+    Wr([[560, 560], [597, 560]], "val"),
+    // dispatch
+    Wr([[622, 487], [652, 487]], "disp"),
+    Wr([[652, 487], [652, 185], [690, 185]], "disp"),
+    Wr([[652, 320], [690, 320]], "disp"),
+    Wr([[652, 410], [690, 410]], "disp"),
+    Wr([[652, 487], [652, 821], [690, 821]], "disp"),
+    // wake-up bundle
+    Wr([[670, 720], [670, 225], [690, 225]], "res"),
+    Wr([[670, 335], [690, 335]], "res"),
+    Wr([[670, 425], [690, 425]], "res"),
+    // issue, execute
+    Wr([[830, 195], [860, 195]], "iq"),
+    Wr([[922, 180], [940, 180], [940, 145], [960, 145]], "iss"),
+    Wr([[922, 225], [940, 225], [940, 240], [960, 240]], "iss2"),
+    Wr([[830, 320], [960, 320]], "lq"),
+    Wr([[830, 410], [960, 410]], "sq"),
+    // result buses
+    Wr([[1090, 165], [1110, 165], [1110, 680], [609, 680]], "c0"),
+    Wr([[1090, 260], [1102, 260], [1102, 700], [609, 700]], "c1"),
+    Wr([[1425, 595], [1425, 720], [609, 720]], "c2"),
+    Wr([[900, 680], [900, 785]], "c0"),
+    Wr([[930, 700], [930, 785]], "c1"),
+    Wr([[960, 720], [960, 785]], "c2"),
+    Wr([[690, 845], [609, 845], [609, 580]], "res"),
+    // redirect and training
+    Wr([[1060, 110], [1060, 62], [12, 62], [12, 230], [40, 230]], "redir"),
+    Wr([[1025, 110], [1025, 78], [280, 78], [280, 110]], "train", { dashed: true }),
+    // memory
+    Wr([[1090, 330], [1140, 330]], "va"),
+    Wr([[1090, 428], [1118, 428], [1118, 522], [1140, 522]], "amo"),
+    Wr([[1200, 360], [1200, 395]], "st"),
+    Wr([[1260, 330], [1295, 330]], "ld"),
+    Wr([[1260, 430], [1295, 430]], "drain"),
+    Wr([[1260, 522], [1295, 522]], "amo2"),
+    Wr([[1260, 607], [1295, 607]], "pte"),
+    Wr([[1320, 470], [1355, 470]], "port"),
+    Wr([[1425, 525], [1425, 563]], "ldd"),
+    // system bus
+    Wr([[1495, 437], [1570, 437]], "dfill"),
+    Wr([[1630, 465], [1630, 500]], "axi"),
+    Wr([[1630, 565], [1630, 600]], "axi2"),
+    Wr([[215, 370], [215, 1010], [1720, 1010], [1720, 437], [1690, 437]], "ifill"),
+    // commit
+    Wr([[1190, 821], [1220, 821]], "head"),
+    Wr([[1315, 821], [1355, 821]], "csr"),
+    Wr([[1570, 821], [1495, 821]], "irq"),
+    Wr([[1267, 857], [1267, 910], [500, 910], [500, 580]], "wb"),
+    Wr([[1285, 785], [1285, 452], [1260, 452]], "mark", { dashed: true }),
+    Wr([[1425, 857], [1425, 995], [4, 995], [4, 270], [40, 270]], "trap"),
+  ];
+
+  const texts = [
+    T(24, 30, "FETCH", "h"), T(349, 30, "DECODE, RENAME", "h"), T(649, 30, "DISPATCH", "h"),
+    T(854, 30, "ISSUE, EXECUTE", "h"), T(1134, 30, "MEMORY", "h"), T(1554, 30, "SYSTEM", "h"),
+    T(1220, 774, "COMMIT", "h"),
+    T(253, 277, "phys. PC"), T(321, 323, "insn"), T(30, 86, "predicted target"),
+    T(506, 378, "rs1, rs2, rd"), T(419, 450, "rs1, rs2", "w", { anchor: "middle", rot: -90 }), T(565, 418, "tags"), T(563, 553, "values"),
+    T(646, 300, "dispatch", "w", { anchor: "middle", rot: -90 }), T(657, 814, "allocate"),
+    T(676, 600, "wake-up, c0-c2", "w", { rot: -90 }),
+    T(926, 173, "issue"), T(840, 313, "load"), T(840, 403, "store / AMO"),
+    T(1000, 675, "c0  ALU result, tag", "b", { color: NET_COLOR.c0 }),
+    T(1000, 695, "c1  M result, tag", "b", { color: NET_COLOR.c1 }),
+    T(1000, 715, "c2  load / AMO result, tag", "b", { color: NET_COLOR.c2 }),
+    T(700, 58, "mispredict: correct PC"), T(700, 74, "train: pc, target, taken"),
+    T(1115, 323, "vaddr", "w", { anchor: "middle" }), T(1121, 470, "AMO"), T(1206, 382, "paddr, data"),
+    T(1263, 323, "load"), T(1263, 423, "drain"), T(1263, 600, "PTE"), T(1431, 548, "data"),
+    T(1532, 430, "fill, burst", "w", { anchor: "middle" }),
+    T(1000, 1004, "I-cache line fill", "w", { anchor: "middle" }),
+    T(966, 760, "results"), T(603, 655, "ROB values,", "w", { anchor: "end" }), T(603, 668, "bypass", "w", { anchor: "end" }),
+    T(1205, 814, "head", "w", { anchor: "middle" }), T(1532, 814, "interrupts", "w", { anchor: "middle" }),
+    T(880, 904, "rd, result, in program order", "w", { anchor: "middle" }),
+    T(1280, 692, "commit", "w", { rot: -90 }),
+    T(700, 989, "trap, xRET or system redirect", "w", { anchor: "middle" }),
+    T(20, 1052, "QuantV RV32IMA out-of-order core, datapath", "title"),
+    T(20, 1069, "rtl/rv32_ooo_core.vhd. Single issue, 50 MHz on XC7Z010. Flush and stall controls are not drawn.", "s"),
+  ];
+  const legend = { x: 1150, y: 1062 };
+  return { blocks, wires, texts, legend };
+}
+
+/* ------------------------------------------------------------- geometry */
+
+function segs(w) { const s = []; for (let i = 0; i + 1 < w.pts.length; i++) s.push([w.pts[i], w.pts[i + 1], i]); return s; }
+function compatible(a, b) { return a === b || ((a === "res" || b === "res") && RESULT.has(a) && RESULT.has(b)); }
+function onSeg(p, a, b, interior) {
+  const [x, y] = p;
+  if (a[1] === b[1] && y === a[1]) {
+    const lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]);
+    return interior ? x > lo && x < hi : x >= lo && x <= hi;
+  }
+  if (a[0] === b[0] && x === a[0]) {
+    const lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    return interior ? y > lo && y < hi : y >= lo && y <= hi;
+  }
+  return false;
+}
+
+/* Junction dots: a point where wires of compatible nets meet with three or
+ * more ends (a segment passing through counts as two). */
+function junctions(model) {
+  const pts = new Map();
+  for (const w of model.wires) for (const p of w.pts) pts.set(p[0] + "," + p[1], p);
+  const out = [];
+  for (const p of pts.values()) {
+    const byNet = new Map();
+    for (const w of model.wires) {
+      let n = 0;
+      for (const [a, b] of segs(w)) {
+        if (onSeg(p, a, b, true)) n += 2;
+        else if ((a[0] === p[0] && a[1] === p[1]) || (b[0] === p[0] && b[1] === p[1])) n += 1;
+      }
+      if (n) byNet.set(w, n);
+    }
+    for (const [w] of byNet) {
+      let total = 0;
+      for (const [v, n] of byNet) if (compatible(w.net, v.net)) total += n;
+      if (total >= 3) { out.push([p[0], p[1], NET_COLOR[w.net] || INK]); break; }
+    }
+  }
+  return out;
+}
+
+function wireColor(w) { return NET_COLOR[w.net] || INK; }
+function wireWidth(w) { return w.net === "res" ? 3.2 : RESULT.has(w.net) ? 2.2 : 1.4; }
+
+function wirePath(model, w) {
+  const d = ["M" + w.pts[0][0] + "," + w.pts[0][1]];
+  for (const [a, b] of segs(w)) {
+    if (a[1] === b[1] && a[0] !== b[0]) {
+      const hops = [];
+      for (const v of model.wires) {
+        if (v === w || compatible(w.net, v.net)) continue;
+        for (const [c, e] of segs(v)) {
+          if (c[0] !== e[0]) continue;
+          const x = c[0];
+          if (x > Math.min(a[0], b[0]) + 6 && x < Math.max(a[0], b[0]) - 6 &&
+              a[1] > Math.min(c[1], e[1]) + 1 && a[1] < Math.max(c[1], e[1]) - 1) hops.push(x);
+        }
+      }
+      const s = b[0] > a[0] ? 1 : -1;
+      hops.sort((p, q) => s * (p - q));
+      for (const x of hops) {
+        d.push("L" + (x - 5 * s) + "," + a[1]);
+        d.push("A5,5 0 0 " + (s > 0 ? 1 : 0) + " " + (x + 5 * s) + "," + a[1]);
+      }
+    }
+    d.push("L" + b[0] + "," + b[1]);
+  }
+  return d.join(" ");
+}
+
+/* ------------------------------------------------------------- render */
+
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function render(model, interactive) {
+  const o = [];
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Helvetica, Arial, sans-serif">`);
+  o.push("<defs>");
+  for (const [name, color] of Object.entries(NET_COLOR).concat([["ink", INK]]))
+    o.push(`<marker id="a_${name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" fill="${color}"/></marker>`);
+  o.push("</defs><style>" +
+    `.t{font-size:13px;font-weight:600;fill:${INK}} .s{font-size:10.5px;fill:${SUB}}` +
+    ".w{font-size:10px;fill:#3d4650;paint-order:stroke;stroke:#fff;stroke-width:3px}" +
+    ".b{font-size:10.5px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px}" +
+    ".h{font-size:11px;font-weight:600;letter-spacing:1.5px;fill:#7b8590}" +
+    `.m{font-size:9.5px;fill:${SUB}} .title{font-size:15px;font-weight:600;fill:${INK}}` +
+    "</style>");
+  o.push(`<rect width="${W}" height="${H}" fill="#fff"/>`);
+  if (interactive && showGrid) {
+    o.push(`<pattern id="g" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eef0f2" stroke-width="1"/></pattern><rect width="${W}" height="${H}" fill="url(#g)"/>`);
+  }
+  // stage rules under the headers
+  for (const t of model.texts) if (t.cls === "h") {
+    const len = t.text === "COMMIT" ? 320 : 290;
+    o.push(`<line x1="${t.x - 4}" y1="${t.y + 7}" x2="${t.x - 4 + len}" y2="${t.y + 7}" stroke="#d3d8dd" stroke-width="1"/>`);
+  }
+  // blocks
+  for (const b of model.blocks) {
+    const g = interactive ? ` class="blk" data-block="${b.id}"` : "";
+    o.push(`<g${g}>`);
+    if (b.kind === "mux") {
+      const k = b.h * 0.14;
+      o.push(`<polygon points="${b.x},${b.y} ${b.x + b.w},${b.y + k} ${b.x + b.w},${b.y + b.h - k} ${b.x},${b.y + b.h}" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`);
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      o.push(`<text x="${cx}" y="${cy + 4}" text-anchor="middle" class="m" transform="rotate(-90 ${cx} ${cy})">${esc(b.title)}</text>`);
+    } else {
+      o.push(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" fill="${FILL[b.kind]}" stroke="${INK}" stroke-width="1.4"/>`);
+      if (b.slots) for (let i = 1; i < b.slots; i++) {
+        const y = b.y + i * b.h / b.slots;
+        o.push(`<line x1="${b.x}" y1="${y}" x2="${b.x + b.w}" y2="${y}" stroke="${INK}" stroke-width="1"/>`);
+      }
+      if (b.cells) {
+        const cw = 45, x0 = b.x + (b.w - cw * b.cells) / 2, y0 = b.y + b.h - 26;
+        for (let i = 0; i < b.cells; i++)
+          o.push(`<rect x="${x0 + i * cw}" y="${y0}" width="${cw}" height="16" fill="#fff" stroke="${INK}" stroke-width="0.8"/>`);
+        o.push(`<text x="${x0 - 8}" y="${y0 + 12}" text-anchor="end" class="s">head</text>`);
+        o.push(`<text x="${x0 + cw * b.cells + 8}" y="${y0 + 12}" class="s">tail</text>`);
+      }
+      const lines = b.lines || [];
+      const blockH = (b.title ? 13 : 0) + lines.length * 13 + (b.cells ? 26 : 0);
+      let y = b.y + Math.max(17, (b.h - blockH) / 2 + 12);
+      if (b.cells) y = b.y + 19;
+      if (b.title) { o.push(`<text x="${b.x + b.w / 2}" y="${y}" text-anchor="middle" class="t">${esc(b.title)}</text>`); y += 15; }
+      for (const l of lines) { o.push(`<text x="${b.x + b.w / 2}" y="${y}" text-anchor="middle" class="s">${esc(l)}</text>`); y += 13; }
+      if (b.caption) b.caption.forEach((c, i) =>
+        o.push(`<text x="${b.x + b.w / 2}" y="${b.y + b.h + 18 + i * 14}" text-anchor="middle" class="${i ? "s" : "t"}">${esc(c)}</text>`));
+    }
+    o.push("</g>");
+  }
+  // wires
+  for (const w of model.wires) {
+    const c = wireColor(w), mk = NET_COLOR[w.net] ? w.net : "ink";
+    o.push(`<path d="${wirePath(model, w)}" fill="none" stroke="${c}" stroke-width="${wireWidth(w)}" stroke-linejoin="round"${w.dashed ? ' stroke-dasharray="5 4"' : ""}${w.noArrow ? "" : ` marker-end="url(#a_${mk})"`}/>`);
+  }
+  for (const [x, y, c] of junctions(model)) o.push(`<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`);
+  // free text
+  for (const t of model.texts) {
+    const cls = interactive ? ` data-text="${t.id}"` : "";
+    const fill = t.color ? ` fill="${t.color}"` : "";
+    const tr = t.rot ? ` transform="rotate(${t.rot} ${t.x} ${t.y})"` : "";
+    o.push(`<text x="${t.x}" y="${t.y}" text-anchor="${t.anchor || "start"}" class="${t.cls}${interactive ? " lbl" : ""}"${fill}${tr}${cls}>${esc(t.text)}</text>`);
+  }
+  // legend
+  const L = model.legend;
+  [["ink", "data", false, 1.4], ["c0", "result buses", false, 2.2], ["res", "bus bundle", false, 3.2], ["ink", "control", true, 1.4]]
+    .forEach(([net, name, dashed, width], i) => {
+      const x = L.x + i * 160;
+      o.push(`<line x1="${x}" y1="${L.y - 4}" x2="${x + 34}" y2="${L.y - 4}" stroke="${NET_COLOR[net] || INK}" stroke-width="${width}"${dashed ? ' stroke-dasharray="5 4"' : ""}/>`);
+      o.push(`<text x="${x + 42}" y="${L.y}" class="s">${name}</text>`);
+    });
+  // segment handles for editing
+  if (interactive && editing) for (const w of model.wires) for (const [a, b, i] of segs(w)) {
+    const dir = a[1] === b[1] ? "h" : "v";
+    o.push(`<line class="hit ${dir}" data-wire="${w.id}" data-seg="${i}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+  }
+  o.push("</svg>");
+  return o.join("\n");
+}
+
+/* ------------------------------------------------------------- editing */
+
+const KEY = "quantv-ooo-datapath-v1";
+let model, history = [], showGrid = false, editing = true;
+const stage = document.getElementById("stage");
+
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) { /* storage blocked */ }
+  return defaultModel();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(model)); } catch (e) { /* storage blocked */ } }
+function snapshot() { history.push(JSON.stringify(model)); if (history.length > 100) history.shift(); updateButtons(); }
+function updateButtons() { document.getElementById("undo").disabled = !history.length; }
+function draw() { stage.innerHTML = render(model, true); stage.classList.toggle("edit", editing); }
+
+const svgPoint = ev => {
+  const svg = stage.querySelector("svg"), r = svg.getBoundingClientRect();
+  return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height];
+};
+const snap = v => Math.round(v / SNAP) * SNAP;
+const same = (p, q) => p[0] === q[0] && p[1] === q[1];
+
+/* Move one end of a wire by (dx, dy), keeping it orthogonal: the bend next
+ * to the end follows on the axis that moved; a straight two-point wire gets
+ * a jog in the middle. */
+function moveEnd(w, atStart, dx, dy) {
+  if (!dx && !dy) return;
+  if (w.pts.length === 2) {
+    const [a, b] = w.pts;
+    if (a[1] === b[1] && dy) { const mx = snap((a[0] + b[0]) / 2); w.pts = [a, [mx, a[1]], [mx, b[1]], b]; }
+    else if (a[0] === b[0] && dx) { const my = snap((a[1] + b[1]) / 2); w.pts = [a, [a[0], my], [b[0], my], b]; }
+  }
+  const n = w.pts.length, i = atStart ? 0 : n - 1, j = atStart ? 1 : n - 2;
+  const p = w.pts[i], q = w.pts[j];
+  const horiz = p[1] === q[1];
+  p[0] += dx; p[1] += dy;
+  if (horiz) q[1] += dy; else q[0] += dx;
+}
+
+/* Wire ends touching a rectangle's border, or lying on a given segment. */
+function endsOnBlock(b) {
+  const out = [];
+  for (const w of model.wires) [0, w.pts.length - 1].forEach(i => {
+    const [x, y] = w.pts[i];
+    const onV = (x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h;
+    const onH = (y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w;
+    if (onV || onH) out.push([w, i === 0]);
+  });
+  return out;
+}
+function endsOnSegment(wire, a, b) {
+  const out = [];
+  for (const w of model.wires) if (w !== wire) [0, w.pts.length - 1].forEach(i => {
+    if (onSeg(w.pts[i], a, b, false)) out.push([w, i === 0]);
+  });
+  return out;
+}
+function textsInside(b) {
+  return model.texts.filter(t => t.x >= b.x - 2 && t.x <= b.x + b.w + 2 && t.y >= b.y - 2 && t.y <= b.y + b.h + 2);
+}
+
+let drag = null;
+stage.addEventListener("pointerdown", ev => {
+  if (!editing || ev.button !== 0) return;
+  const el = ev.target.closest("[data-block],[data-text],[data-wire]");
+  if (!el) return;
+  ev.preventDefault();
+  const p = svgPoint(ev);
+  snapshot();
+  if (el.dataset.text) {
+    const t = model.texts.find(t => t.id === el.dataset.text);
+    drag = { kind: "text", t, start: p, x0: t.x, y0: t.y };
+  } else if (el.dataset.block) {
+    const b = model.blocks.find(b => b.id === el.dataset.block);
+    drag = { kind: "block", b, start: p, x0: b.x, y0: b.y, ends: endsOnBlock(b), texts: textsInside(b).map(t => [t, t.x, t.y]), dx: 0, dy: 0 };
+  } else {
+    const w = model.wires.find(w => w.id === el.dataset.wire), i = +el.dataset.seg;
+    const a = w.pts[i], b = w.pts[i + 1];
+    drag = { kind: "seg", w, i, horiz: a[1] === b[1], start: p, ends: endsOnSegment(w, a, b), moved: 0 };
+  }
+  stage.setPointerCapture(ev.pointerId);
+});
+stage.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  const p = svgPoint(ev);
+  const dx = snap(p[0] - drag.start[0]), dy = snap(p[1] - drag.start[1]);
+  if (drag.kind === "text") { drag.t.x = drag.x0 + dx; drag.t.y = drag.y0 + dy; }
+  else if (drag.kind === "block") {
+    const ddx = dx - drag.dx, ddy = dy - drag.dy;
+    if (!ddx && !ddy) return;
+    drag.b.x = drag.x0 + dx; drag.b.y = drag.y0 + dy;
+    for (const [w, atStart] of drag.ends) moveEnd(w, atStart, ddx, ddy);
+    for (const [t, x, y] of drag.texts) { t.x = x + dx; t.y = y + dy; }
+    drag.dx = dx; drag.dy = dy;
+  } else {
+    const d = (drag.horiz ? dy : dx) - drag.moved;
+    if (!d) return;
+    const { w, i } = drag, n = w.pts.length;
+    // An end segment drags its free end along; interior ones keep the wire orthogonal.
+    for (const k of [i, i + 1]) { if (drag.horiz) w.pts[k][1] += d; else w.pts[k][0] += d; }
+    if (i === 0 && n > 2) { /* start moves too: fine, it is the wire's own end */ }
+    for (const [v, atStart] of drag.ends) moveEnd(v, atStart, drag.horiz ? 0 : d, drag.horiz ? d : 0);
+    drag.moved += d;
+  }
+  draw();
+});
+const endDrag = () => {
+  if (!drag) return;
+  const moved = drag.kind === "seg" ? drag.moved : drag.kind === "block" ? drag.dx || drag.dy :
+    drag.t.x !== drag.x0 || drag.t.y !== drag.y0;
+  if (!moved) history.pop();
+  drag = null; save(); updateButtons();
+};
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+
+stage.addEventListener("dblclick", ev => {
+  if (!editing) return;
+  const el = ev.target.closest("[data-block],[data-text]");
+  if (!el) return;
+  if (el.dataset.text) {
+    const t = model.texts.find(t => t.id === el.dataset.text);
+    const v = prompt("Label text", t.text);
+    if (v === null) return;
+    snapshot(); t.text = v;
+  } else {
+    const b = model.blocks.find(b => b.id === el.dataset.block);
+    const v = prompt("Block text: title | line | line ...", [b.title].concat(b.lines || []).join(" | "));
+    if (v === null) return;
+    snapshot();
+    const parts = v.split("|").map(s => s.trim());
+    b.title = parts[0]; if (b.kind !== "mux") b.lines = parts.slice(1).filter(Boolean);
+  }
+  save(); draw();
+});
+
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById("svg").onclick = () =>
+  download("quantv_ooo_datapath.svg", new Blob([render(model, false)], { type: "image/svg+xml" }));
+document.getElementById("png").onclick = () => {
+  const img = new Image(), scale = 2;
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = W * scale; c.height = H * scale;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => download("quantv_ooo_datapath.png", b), "image/png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(render(model, false));
+};
+document.getElementById("json").onclick = () =>
+  download("quantv_ooo_datapath.json", new Blob([JSON.stringify(model, null, 1)], { type: "application/json" }));
+document.getElementById("load").onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  f.text().then(s => { snapshot(); model = JSON.parse(s); save(); draw(); }).catch(e => alert("Not a layout file: " + e.message));
+  ev.target.value = "";
+};
+document.getElementById("reset").onclick = () => {
+  if (!confirm("Discard your changes and restore the original layout?")) return;
+  snapshot(); model = defaultModel(); save(); draw();
+};
+document.getElementById("undo").onclick = undo;
+function undo() { if (!history.length) return; model = JSON.parse(history.pop()); save(); draw(); updateButtons(); }
+document.addEventListener("keydown", ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "z") { ev.preventDefault(); undo(); } });
+document.getElementById("grid").onclick = () => { showGrid = !showGrid; draw(); };
+document.getElementById("editmode").onclick = ev => {
+  editing = !editing; ev.target.textContent = editing ? "Editing on" : "Editing off"; draw();
+};
+
+model = load();
+updateButtons();
+draw();
+</script>
+</body>
+</html>

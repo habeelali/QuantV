@@ -1,0 +1,12 @@
+config BR2_PACKAGE_RVSTREAM
+	bool "rvstream"
+	depends on BR2_PACKAGE_XORG7
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXEXT
+	select BR2_PACKAGE_XLIB_LIBXDAMAGE
+	select BR2_PACKAGE_XLIB_LIBXFIXES
+	select BR2_PACKAGE_XLIB_LIBXTST
+	help
+	  Board side of the FPGA framebuffer stream: xfbsync mirrors
+	  X damage into /dev/fb0, rvinput injects the PC viewer's
+	  keyboard and mouse (UDP 5005).

@@ -1,0 +1,912 @@
+{
+  "native/a_directed": {
+    "status": "PASS",
+    "seconds": 0.68,
+    "result": "sim\\tb_core.vhd:300:13:@6235ns:(report note): CORE_PASS retires=42 stores=13 cycles=620 stalls=426 mispredictions=0 out_of_order=0"
+  },
+  "native/a_random": {
+    "status": "PASS",
+    "seconds": 1.21,
+    "result": "sim\\tb_core.vhd:300:13:@92135ns:(report note): CORE_PASS retires=350 stores=240 cycles=9210 stalls=7409 mispredictions=0 out_of_order=0"
+  },
+  "native/amo_access": {
+    "status": "PASS",
+    "seconds": 0.66,
+    "result": "sim\\tb_core.vhd:300:13:@355ns:(report note): CORE_PASS retires=1 stores=0 cycles=32 stalls=21 mispredictions=0 out_of_order=0"
+  },
+  "native/amo_misaligned": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@245ns:(report note): CORE_PASS retires=2 stores=0 cycles=21 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "native/directed": {
+    "status": "PASS",
+    "seconds": 0.66,
+    "result": "sim\\tb_core.vhd:300:13:@4315ns:(report note): CORE_PASS retires=111 stores=4 cycles=428 stalls=81 mispredictions=11 out_of_order=0"
+  },
+  "native/ecall": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@235ns:(report note): CORE_PASS retires=2 stores=0 cycles=20 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/fetch_access": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@315ns:(report note): CORE_PASS retires=4 stores=0 cycles=28 stalls=0 mispredictions=1 out_of_order=0"
+  },
+  "native/illegal": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@235ns:(report note): CORE_PASS retires=2 stores=0 cycles=20 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/illegal_amo": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@225ns:(report note): CORE_PASS retires=1 stores=0 cycles=19 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/illegal_amo_misaligned": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@235ns:(report note): CORE_PASS retires=2 stores=0 cycles=20 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/illegal_funct7": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@235ns:(report note): CORE_PASS retires=2 stores=0 cycles=20 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/illegal_lr_rs2": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@225ns:(report note): CORE_PASS retires=1 stores=0 cycles=19 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/illegal_shift": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@235ns:(report note): CORE_PASS retires=2 stores=0 cycles=20 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/jump_misaligned": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@225ns:(report note): CORE_PASS retires=2 stores=0 cycles=19 stalls=0 mispredictions=0 out_of_order=0"
+  },
+  "native/load_access": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@345ns:(report note): CORE_PASS retires=2 stores=0 cycles=31 stalls=12 mispredictions=0 out_of_order=0"
+  },
+  "native/load_misaligned": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@225ns:(report note): CORE_PASS retires=2 stores=0 cycles=19 stalls=0 mispredictions=0 out_of_order=0"
+  },
+  "native/lr_access": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@355ns:(report note): CORE_PASS retires=1 stores=0 cycles=32 stalls=21 mispredictions=0 out_of_order=0"
+  },
+  "native/lr_misaligned": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@245ns:(report note): CORE_PASS retires=2 stores=0 cycles=21 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "native/lr_mmio": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@245ns:(report note): CORE_PASS retires=2 stores=0 cycles=21 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "native/m_directed": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@6005ns:(report note): CORE_PASS retires=60 stores=8 cycles=597 stalls=207 mispredictions=0 out_of_order=0"
+  },
+  "native/m_random_0": {
+    "status": "PASS",
+    "seconds": 0.85,
+    "result": "sim\\tb_core.vhd:300:13:@25845ns:(report note): CORE_PASS retires=468 stores=19 cycles=2581 stalls=932 mispredictions=0 out_of_order=0"
+  },
+  "native/m_random_1": {
+    "status": "PASS",
+    "seconds": 0.86,
+    "result": "sim\\tb_core.vhd:300:13:@28115ns:(report note): CORE_PASS retires=468 stores=19 cycles=2808 stalls=1268 mispredictions=0 out_of_order=0"
+  },
+  "native/ooo_slot": {
+    "status": "PASS",
+    "seconds": 0.65,
+    "result": "sim\\tb_core.vhd:300:13:@7915ns:(report note): CORE_PASS retires=45 stores=12 cycles=788 stalls=489 mispredictions=0 out_of_order=0"
+  },
+  "native/prediction_loop": {
+    "status": "PASS",
+    "seconds": 0.66,
+    "result": "sim\\tb_core.vhd:300:13:@1945ns:(report note): CORE_PASS retires=154 stores=1 cycles=191 stalls=10 mispredictions=2 out_of_order=0"
+  },
+  "native/random_0": {
+    "status": "PASS",
+    "seconds": 1.03,
+    "result": "sim\\tb_core.vhd:300:13:@66055ns:(report note): CORE_PASS retires=620 stores=104 cycles=6602 stalls=1568 mispredictions=94 out_of_order=0"
+  },
+  "native/random_1": {
+    "status": "PASS",
+    "seconds": 1.06,
+    "result": "sim\\tb_core.vhd:300:13:@68485ns:(report note): CORE_PASS retires=617 stores=106 cycles=6845 stalls=1868 mispredictions=112 out_of_order=0"
+  },
+  "native/random_2": {
+    "status": "PASS",
+    "seconds": 1.06,
+    "result": "sim\\tb_core.vhd:300:13:@68185ns:(report note): CORE_PASS retires=628 stores=110 cycles=6815 stalls=1720 mispredictions=105 out_of_order=0"
+  },
+  "native/random_3": {
+    "status": "PASS",
+    "seconds": 1.09,
+    "result": "sim\\tb_core.vhd:300:13:@74865ns:(report note): CORE_PASS retires=642 stores=113 cycles=7483 stalls=2121 mispredictions=109 out_of_order=0"
+  },
+  "native/sc_mmio": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@245ns:(report note): CORE_PASS retires=2 stores=0 cycles=21 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "native/self_modify": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@2255ns:(report note): CORE_PASS retires=19 stores=3 cycles=222 stalls=54 mispredictions=4 out_of_order=0"
+  },
+  "native/store_access": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@335ns:(report note): CORE_PASS retires=2 stores=0 cycles=30 stalls=11 mispredictions=0 out_of_order=0"
+  },
+  "native/store_misaligned": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@225ns:(report note): CORE_PASS retires=2 stores=0 cycles=19 stalls=0 mispredictions=0 out_of_order=0"
+  },
+  "native/upstream_add": {
+    "status": "PASS",
+    "seconds": 0.77,
+    "result": "sim\\tb_core.vhd:300:13:@10275ns:(report note): CORE_PASS retires=425 stores=0 cycles=1024 stalls=29 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_addi": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@5135ns:(report note): CORE_PASS retires=202 stores=0 cycles=510 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_amoadd_w": {
+    "status": "PASS",
+    "seconds": 0.64,
+    "result": "sim\\tb_core.vhd:300:13:@2035ns:(report note): CORE_PASS retires=26 stores=3 cycles=200 stalls=59 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amoand_w": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@1925ns:(report note): CORE_PASS retires=24 stores=3 cycles=189 stalls=60 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amomax_w": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@3315ns:(report note): CORE_PASS retires=38 stores=6 cycles=328 stalls=59 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amomaxu_w": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@2245ns:(report note): CORE_PASS retires=25 stores=4 cycles=221 stalls=53 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amomin_w": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@3315ns:(report note): CORE_PASS retires=38 stores=6 cycles=328 stalls=59 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amominu_w": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@2245ns:(report note): CORE_PASS retires=25 stores=4 cycles=221 stalls=53 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amoor_w": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@1925ns:(report note): CORE_PASS retires=24 stores=3 cycles=189 stalls=60 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amoswap_w": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@1925ns:(report note): CORE_PASS retires=24 stores=3 cycles=189 stalls=60 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_amoxor_w": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@2035ns:(report note): CORE_PASS retires=28 stores=3 cycles=200 stalls=58 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_and": {
+    "status": "PASS",
+    "seconds": 0.78,
+    "result": "sim\\tb_core.vhd:300:13:@10575ns:(report note): CORE_PASS retires=445 stores=0 cycles=1054 stalls=32 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_andi": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@3875ns:(report note): CORE_PASS retires=158 stores=0 cycles=384 stalls=10 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_auipc": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@735ns:(report note): CORE_PASS retires=19 stores=0 cycles=70 stalls=9 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_beq": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@6535ns:(report note): CORE_PASS retires=251 stores=0 cycles=650 stalls=24 mispredictions=39 out_of_order=0"
+  },
+  "native/upstream_bge": {
+    "status": "PASS",
+    "seconds": 0.71,
+    "result": "sim\\tb_core.vhd:300:13:@7295ns:(report note): CORE_PASS retires=269 stores=0 cycles=726 stalls=27 mispredictions=48 out_of_order=0"
+  },
+  "native/upstream_bgeu": {
+    "status": "PASS",
+    "seconds": 0.73,
+    "result": "sim\\tb_core.vhd:300:13:@7875ns:(report note): CORE_PASS retires=294 stores=0 cycles=784 stalls=35 mispredictions=48 out_of_order=0"
+  },
+  "native/upstream_blt": {
+    "status": "PASS",
+    "seconds": 0.71,
+    "result": "sim\\tb_core.vhd:300:13:@6535ns:(report note): CORE_PASS retires=251 stores=0 cycles=650 stalls=24 mispredictions=39 out_of_order=0"
+  },
+  "native/upstream_bltu": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@7115ns:(report note): CORE_PASS retires=276 stores=0 cycles=708 stalls=32 mispredictions=39 out_of_order=0"
+  },
+  "native/upstream_bne": {
+    "status": "PASS",
+    "seconds": 0.7,
+    "result": "sim\\tb_core.vhd:300:13:@6775ns:(report note): CORE_PASS retires=251 stores=0 cycles=674 stalls=35 mispredictions=41 out_of_order=0"
+  },
+  "native/upstream_div": {
+    "status": "PASS",
+    "seconds": 0.64,
+    "result": "sim\\tb_core.vhd:300:13:@1995ns:(report note): CORE_PASS retires=56 stores=0 cycles=196 stalls=47 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_divu": {
+    "status": "PASS",
+    "seconds": 0.64,
+    "result": "sim\\tb_core.vhd:300:13:@2335ns:(report note): CORE_PASS retires=57 stores=0 cycles=230 stalls=81 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_fence_i": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@5815ns:(report note): CORE_PASS retires=259 stores=4 cycles=578 stalls=29 mispredictions=7 out_of_order=0"
+  },
+  "native/upstream_jal": {
+    "status": "PASS",
+    "seconds": 0.65,
+    "result": "sim\\tb_core.vhd:300:13:@815ns:(report note): CORE_PASS retires=15 stores=0 cycles=78 stalls=9 mispredictions=3 out_of_order=0"
+  },
+  "native/upstream_jalr": {
+    "status": "PASS",
+    "seconds": 0.73,
+    "result": "sim\\tb_core.vhd:300:13:@2335ns:(report note): CORE_PASS retires=75 stores=0 cycles=230 stalls=16 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_lb": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@5635ns:(report note): CORE_PASS retires=213 stores=0 cycles=560 stalls=35 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_lbu": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@5635ns:(report note): CORE_PASS retires=213 stores=0 cycles=560 stalls=35 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_ld_st": {
+    "status": "PASS",
+    "seconds": 1.39,
+    "result": "sim\\tb_core.vhd:300:13:@87975ns:(report note): CORE_PASS retires=923 stores=193 cycles=8794 stalls=55 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_lh": {
+    "status": "PASS",
+    "seconds": 0.8,
+    "result": "sim\\tb_core.vhd:300:13:@5655ns:(report note): CORE_PASS retires=229 stores=0 cycles=562 stalls=33 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_lhu": {
+    "status": "PASS",
+    "seconds": 0.74,
+    "result": "sim\\tb_core.vhd:300:13:@6315ns:(report note): CORE_PASS retires=238 stores=0 cycles=628 stalls=37 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_lrsc": {
+    "status": "PASS",
+    "seconds": 4.63,
+    "result": "sim\\tb_core.vhd:300:13:@463675ns:(report note): CORE_PASS retires=6201 stores=1027 cycles=46364 stalls=38917 mispredictions=5 out_of_order=0"
+  },
+  "native/upstream_lui": {
+    "status": "PASS",
+    "seconds": 0.73,
+    "result": "sim\\tb_core.vhd:300:13:@835ns:(report note): CORE_PASS retires=25 stores=0 cycles=80 stalls=3 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_lw": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@6255ns:(report note): CORE_PASS retires=243 stores=0 cycles=622 stalls=35 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_mul": {
+    "status": "PASS",
+    "seconds": 0.79,
+    "result": "sim\\tb_core.vhd:300:13:@10315ns:(report note): CORE_PASS retires=419 stores=0 cycles=1028 stalls=41 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_mulh": {
+    "status": "PASS",
+    "seconds": 0.76,
+    "result": "sim\\tb_core.vhd:300:13:@10355ns:(report note): CORE_PASS retires=419 stores=0 cycles=1032 stalls=44 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_mulhsu": {
+    "status": "PASS",
+    "seconds": 0.78,
+    "result": "sim\\tb_core.vhd:300:13:@10355ns:(report note): CORE_PASS retires=419 stores=0 cycles=1032 stalls=44 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_mulhu": {
+    "status": "PASS",
+    "seconds": 0.78,
+    "result": "sim\\tb_core.vhd:300:13:@10355ns:(report note): CORE_PASS retires=419 stores=0 cycles=1032 stalls=44 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_or": {
+    "status": "PASS",
+    "seconds": 0.8,
+    "result": "sim\\tb_core.vhd:300:13:@10655ns:(report note): CORE_PASS retires=448 stores=0 cycles=1062 stalls=30 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_ori": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@4135ns:(report note): CORE_PASS retires=165 stores=0 cycles=410 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_rem": {
+    "status": "PASS",
+    "seconds": 0.71,
+    "result": "sim\\tb_core.vhd:300:13:@1995ns:(report note): CORE_PASS retires=56 stores=0 cycles=196 stalls=47 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_remu": {
+    "status": "PASS",
+    "seconds": 0.7,
+    "result": "sim\\tb_core.vhd:300:13:@2395ns:(report note): CORE_PASS retires=56 stores=0 cycles=236 stalls=86 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_sb": {
+    "status": "PASS",
+    "seconds": 0.8,
+    "result": "sim\\tb_core.vhd:300:13:@21675ns:(report note): CORE_PASS retires=414 stores=35 cycles=2164 stalls=87 mispredictions=33 out_of_order=0"
+  },
+  "native/upstream_sh": {
+    "status": "PASS",
+    "seconds": 0.84,
+    "result": "sim\\tb_core.vhd:300:13:@24175ns:(report note): CORE_PASS retires=467 stores=35 cycles=2414 stalls=85 mispredictions=33 out_of_order=0"
+  },
+  "native/upstream_simple": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@225ns:(report note): CORE_PASS retires=1 stores=0 cycles=19 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "native/upstream_sll": {
+    "status": "PASS",
+    "seconds": 0.79,
+    "result": "sim\\tb_core.vhd:300:13:@10875ns:(report note): CORE_PASS retires=453 stores=0 cycles=1084 stalls=24 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_slli": {
+    "status": "PASS",
+    "seconds": 0.7,
+    "result": "sim\\tb_core.vhd:300:13:@5135ns:(report note): CORE_PASS retires=201 stores=0 cycles=510 stalls=17 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_slt": {
+    "status": "PASS",
+    "seconds": 0.74,
+    "result": "sim\\tb_core.vhd:300:13:@10035ns:(report note): CORE_PASS retires=419 stores=0 cycles=1000 stalls=28 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_slti": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@5035ns:(report note): CORE_PASS retires=197 stores=0 cycles=500 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_sltiu": {
+    "status": "PASS",
+    "seconds": 0.68,
+    "result": "sim\\tb_core.vhd:300:13:@5035ns:(report note): CORE_PASS retires=197 stores=0 cycles=500 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_sltu": {
+    "status": "PASS",
+    "seconds": 0.9,
+    "result": "sim\\tb_core.vhd:300:13:@10035ns:(report note): CORE_PASS retires=419 stores=0 cycles=1000 stalls=28 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_sra": {
+    "status": "PASS",
+    "seconds": 0.85,
+    "result": "sim\\tb_core.vhd:300:13:@11335ns:(report note): CORE_PASS retires=472 stores=0 cycles=1130 stalls=27 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_srai": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@5455ns:(report note): CORE_PASS retires=216 stores=0 cycles=542 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_srl": {
+    "status": "PASS",
+    "seconds": 0.82,
+    "result": "sim\\tb_core.vhd:300:13:@11375ns:(report note): CORE_PASS retires=466 stores=0 cycles=1134 stalls=35 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_srli": {
+    "status": "PASS",
+    "seconds": 0.71,
+    "result": "sim\\tb_core.vhd:300:13:@5255ns:(report note): CORE_PASS retires=210 stores=0 cycles=522 stalls=12 mispredictions=13 out_of_order=0"
+  },
+  "native/upstream_st_ld": {
+    "status": "PASS",
+    "seconds": 0.82,
+    "result": "sim\\tb_core.vhd:300:13:@27935ns:(report note): CORE_PASS retires=443 stores=49 cycles=2790 stalls=45 mispredictions=1 out_of_order=0"
+  },
+  "native/upstream_sub": {
+    "status": "PASS",
+    "seconds": 1.1,
+    "result": "sim\\tb_core.vhd:300:13:@10075ns:(report note): CORE_PASS retires=417 stores=0 cycles=1004 stalls=29 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_sw": {
+    "status": "PASS",
+    "seconds": 1.33,
+    "result": "sim\\tb_core.vhd:300:13:@24435ns:(report note): CORE_PASS retires=474 stores=34 cycles=2440 stalls=111 mispredictions=33 out_of_order=0"
+  },
+  "native/upstream_xor": {
+    "status": "PASS",
+    "seconds": 0.82,
+    "result": "sim\\tb_core.vhd:300:13:@10575ns:(report note): CORE_PASS retires=447 stores=0 cycles=1054 stalls=26 mispredictions=31 out_of_order=0"
+  },
+  "native/upstream_xori": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@4195ns:(report note): CORE_PASS retires=167 stores=0 cycles=416 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "axi/a_directed": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@6765ns:(report note): CORE_PASS retires=42 stores=13 cycles=673 stalls=401 mispredictions=0 out_of_order=0"
+  },
+  "axi/a_random": {
+    "status": "PASS",
+    "seconds": 1.04,
+    "result": "sim\\tb_core.vhd:300:13:@95055ns:(report note): CORE_PASS retires=350 stores=240 cycles=9502 stalls=8624 mispredictions=0 out_of_order=0"
+  },
+  "axi/amo_access": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@555ns:(report note): CORE_PASS retires=1 stores=0 cycles=52 stalls=33 mispredictions=0 out_of_order=0"
+  },
+  "axi/amo_misaligned": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@325ns:(report note): CORE_PASS retires=2 stores=0 cycles=29 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "axi/directed": {
+    "status": "PASS",
+    "seconds": 0.57,
+    "result": "sim\\tb_core.vhd:300:13:@6995ns:(report note): CORE_PASS retires=111 stores=4 cycles=696 stalls=69 mispredictions=11 out_of_order=0"
+  },
+  "axi/ecall": {
+    "status": "PASS",
+    "seconds": 0.5,
+    "result": "sim\\tb_core.vhd:300:13:@315ns:(report note): CORE_PASS retires=2 stores=0 cycles=28 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/fetch_access": {
+    "status": "PASS",
+    "seconds": 0.5,
+    "result": "sim\\tb_core.vhd:300:13:@585ns:(report note): CORE_PASS retires=4 stores=0 cycles=55 stalls=0 mispredictions=1 out_of_order=0"
+  },
+  "axi/illegal": {
+    "status": "PASS",
+    "seconds": 0.52,
+    "result": "sim\\tb_core.vhd:300:13:@315ns:(report note): CORE_PASS retires=2 stores=0 cycles=28 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/illegal_amo": {
+    "status": "PASS",
+    "seconds": 0.88,
+    "result": "sim\\tb_core.vhd:300:13:@305ns:(report note): CORE_PASS retires=1 stores=0 cycles=27 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/illegal_amo_misaligned": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@315ns:(report note): CORE_PASS retires=2 stores=0 cycles=28 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/illegal_funct7": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@315ns:(report note): CORE_PASS retires=2 stores=0 cycles=28 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/illegal_lr_rs2": {
+    "status": "PASS",
+    "seconds": 0.49,
+    "result": "sim\\tb_core.vhd:300:13:@305ns:(report note): CORE_PASS retires=1 stores=0 cycles=27 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/illegal_shift": {
+    "status": "PASS",
+    "seconds": 0.49,
+    "result": "sim\\tb_core.vhd:300:13:@315ns:(report note): CORE_PASS retires=2 stores=0 cycles=28 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/jump_misaligned": {
+    "status": "PASS",
+    "seconds": 0.53,
+    "result": "sim\\tb_core.vhd:300:13:@305ns:(report note): CORE_PASS retires=2 stores=0 cycles=27 stalls=0 mispredictions=0 out_of_order=0"
+  },
+  "axi/load_access": {
+    "status": "PASS",
+    "seconds": 0.54,
+    "result": "sim\\tb_core.vhd:300:13:@545ns:(report note): CORE_PASS retires=2 stores=0 cycles=51 stalls=13 mispredictions=0 out_of_order=0"
+  },
+  "axi/load_misaligned": {
+    "status": "PASS",
+    "seconds": 0.5,
+    "result": "sim\\tb_core.vhd:300:13:@305ns:(report note): CORE_PASS retires=2 stores=0 cycles=27 stalls=0 mispredictions=0 out_of_order=0"
+  },
+  "axi/lr_access": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@555ns:(report note): CORE_PASS retires=1 stores=0 cycles=52 stalls=33 mispredictions=0 out_of_order=0"
+  },
+  "axi/lr_misaligned": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@325ns:(report note): CORE_PASS retires=2 stores=0 cycles=29 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "axi/lr_mmio": {
+    "status": "PASS",
+    "seconds": 0.5,
+    "result": "sim\\tb_core.vhd:300:13:@325ns:(report note): CORE_PASS retires=2 stores=0 cycles=29 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "axi/m_directed": {
+    "status": "PASS",
+    "seconds": 0.54,
+    "result": "sim\\tb_core.vhd:300:13:@6295ns:(report note): CORE_PASS retires=60 stores=8 cycles=626 stalls=154 mispredictions=0 out_of_order=0"
+  },
+  "axi/m_random_0": {
+    "status": "PASS",
+    "seconds": 0.78,
+    "result": "sim\\tb_core.vhd:300:13:@31915ns:(report note): CORE_PASS retires=468 stores=19 cycles=3188 stalls=425 mispredictions=0 out_of_order=0"
+  },
+  "axi/m_random_1": {
+    "status": "PASS",
+    "seconds": 0.77,
+    "result": "sim\\tb_core.vhd:300:13:@33325ns:(report note): CORE_PASS retires=468 stores=19 cycles=3329 stalls=652 mispredictions=0 out_of_order=0"
+  },
+  "axi/ooo_slot": {
+    "status": "PASS",
+    "seconds": 0.54,
+    "result": "sim\\tb_core.vhd:300:13:@7085ns:(report note): CORE_PASS retires=45 stores=12 cycles=705 stalls=428 mispredictions=0 out_of_order=0"
+  },
+  "axi/prediction_loop": {
+    "status": "PASS",
+    "seconds": 0.53,
+    "result": "sim\\tb_core.vhd:300:13:@2245ns:(report note): CORE_PASS retires=154 stores=1 cycles=221 stalls=10 mispredictions=2 out_of_order=0"
+  },
+  "axi/random_0": {
+    "status": "PASS",
+    "seconds": 0.98,
+    "result": "sim\\tb_core.vhd:300:13:@73145ns:(report note): CORE_PASS retires=620 stores=104 cycles=7311 stalls=1513 mispredictions=94 out_of_order=0"
+  },
+  "axi/random_1": {
+    "status": "PASS",
+    "seconds": 0.99,
+    "result": "sim\\tb_core.vhd:300:13:@75975ns:(report note): CORE_PASS retires=617 stores=106 cycles=7594 stalls=1696 mispredictions=112 out_of_order=0"
+  },
+  "axi/random_2": {
+    "status": "PASS",
+    "seconds": 0.99,
+    "result": "sim\\tb_core.vhd:300:13:@75425ns:(report note): CORE_PASS retires=628 stores=110 cycles=7539 stalls=1477 mispredictions=105 out_of_order=0"
+  },
+  "axi/random_3": {
+    "status": "PASS",
+    "seconds": 1.01,
+    "result": "sim\\tb_core.vhd:300:13:@81425ns:(report note): CORE_PASS retires=642 stores=113 cycles=8139 stalls=1977 mispredictions=109 out_of_order=0"
+  },
+  "axi/sc_mmio": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@325ns:(report note): CORE_PASS retires=2 stores=0 cycles=29 stalls=9 mispredictions=0 out_of_order=0"
+  },
+  "axi/self_modify": {
+    "status": "PASS",
+    "seconds": 0.53,
+    "result": "sim\\tb_core.vhd:300:13:@3305ns:(report note): CORE_PASS retires=19 stores=3 cycles=327 stalls=75 mispredictions=4 out_of_order=0"
+  },
+  "axi/store_access": {
+    "status": "PASS",
+    "seconds": 0.49,
+    "result": "sim\\tb_core.vhd:300:13:@525ns:(report note): CORE_PASS retires=2 stores=0 cycles=49 stalls=11 mispredictions=0 out_of_order=0"
+  },
+  "axi/store_misaligned": {
+    "status": "PASS",
+    "seconds": 0.49,
+    "result": "sim\\tb_core.vhd:300:13:@305ns:(report note): CORE_PASS retires=2 stores=0 cycles=27 stalls=0 mispredictions=0 out_of_order=0"
+  },
+  "axi/upstream_add": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@18765ns:(report note): CORE_PASS retires=425 stores=0 cycles=1873 stalls=29 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_addi": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@9645ns:(report note): CORE_PASS retires=202 stores=0 cycles=961 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_amoadd_w": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@2625ns:(report note): CORE_PASS retires=26 stores=3 cycles=259 stalls=49 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amoand_w": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@2415ns:(report note): CORE_PASS retires=24 stores=3 cycles=238 stalls=48 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amomax_w": {
+    "status": "PASS",
+    "seconds": 0.53,
+    "result": "sim\\tb_core.vhd:300:13:@3885ns:(report note): CORE_PASS retires=38 stores=6 cycles=385 stalls=49 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amomaxu_w": {
+    "status": "PASS",
+    "seconds": 0.52,
+    "result": "sim\\tb_core.vhd:300:13:@2705ns:(report note): CORE_PASS retires=25 stores=4 cycles=267 stalls=72 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amomin_w": {
+    "status": "PASS",
+    "seconds": 0.54,
+    "result": "sim\\tb_core.vhd:300:13:@3885ns:(report note): CORE_PASS retires=38 stores=6 cycles=385 stalls=49 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amominu_w": {
+    "status": "PASS",
+    "seconds": 0.54,
+    "result": "sim\\tb_core.vhd:300:13:@2705ns:(report note): CORE_PASS retires=25 stores=4 cycles=267 stalls=72 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amoor_w": {
+    "status": "PASS",
+    "seconds": 0.91,
+    "result": "sim\\tb_core.vhd:300:13:@2415ns:(report note): CORE_PASS retires=24 stores=3 cycles=238 stalls=48 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amoswap_w": {
+    "status": "PASS",
+    "seconds": 0.71,
+    "result": "sim\\tb_core.vhd:300:13:@2415ns:(report note): CORE_PASS retires=24 stores=3 cycles=238 stalls=48 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_amoxor_w": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@2625ns:(report note): CORE_PASS retires=28 stores=3 cycles=259 stalls=48 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_and": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@19185ns:(report note): CORE_PASS retires=445 stores=0 cycles=1915 stalls=32 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_andi": {
+    "status": "PASS",
+    "seconds": 0.57,
+    "result": "sim\\tb_core.vhd:300:13:@6915ns:(report note): CORE_PASS retires=158 stores=0 cycles=688 stalls=10 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_auipc": {
+    "status": "PASS",
+    "seconds": 0.5,
+    "result": "sim\\tb_core.vhd:300:13:@1365ns:(report note): CORE_PASS retires=19 stores=0 cycles=133 stalls=9 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_beq": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@11145ns:(report note): CORE_PASS retires=251 stores=0 cycles=1111 stalls=24 mispredictions=39 out_of_order=0"
+  },
+  "axi/upstream_bge": {
+    "status": "PASS",
+    "seconds": 0.62,
+    "result": "sim\\tb_core.vhd:300:13:@12495ns:(report note): CORE_PASS retires=269 stores=0 cycles=1246 stalls=27 mispredictions=48 out_of_order=0"
+  },
+  "axi/upstream_bgeu": {
+    "status": "PASS",
+    "seconds": 0.74,
+    "result": "sim\\tb_core.vhd:300:13:@13515ns:(report note): CORE_PASS retires=294 stores=0 cycles=1348 stalls=35 mispredictions=48 out_of_order=0"
+  },
+  "axi/upstream_blt": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@11145ns:(report note): CORE_PASS retires=251 stores=0 cycles=1111 stalls=24 mispredictions=39 out_of_order=0"
+  },
+  "axi/upstream_bltu": {
+    "status": "PASS",
+    "seconds": 0.78,
+    "result": "sim\\tb_core.vhd:300:13:@12165ns:(report note): CORE_PASS retires=276 stores=0 cycles=1213 stalls=32 mispredictions=39 out_of_order=0"
+  },
+  "axi/upstream_bne": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@11475ns:(report note): CORE_PASS retires=251 stores=0 cycles=1144 stalls=35 mispredictions=41 out_of_order=0"
+  },
+  "axi/upstream_div": {
+    "status": "PASS",
+    "seconds": 0.55,
+    "result": "sim\\tb_core.vhd:300:13:@3255ns:(report note): CORE_PASS retires=56 stores=0 cycles=322 stalls=8 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_divu": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@3255ns:(report note): CORE_PASS retires=57 stores=0 cycles=322 stalls=10 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_fence_i": {
+    "status": "PASS",
+    "seconds": 0.61,
+    "result": "sim\\tb_core.vhd:300:13:@8085ns:(report note): CORE_PASS retires=259 stores=4 cycles=805 stalls=134 mispredictions=7 out_of_order=0"
+  },
+  "axi/upstream_jal": {
+    "status": "PASS",
+    "seconds": 0.52,
+    "result": "sim\\tb_core.vhd:300:13:@1515ns:(report note): CORE_PASS retires=15 stores=0 cycles=148 stalls=9 mispredictions=3 out_of_order=0"
+  },
+  "axi/upstream_jalr": {
+    "status": "PASS",
+    "seconds": 0.53,
+    "result": "sim\\tb_core.vhd:300:13:@4065ns:(report note): CORE_PASS retires=75 stores=0 cycles=403 stalls=16 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_lb": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@10275ns:(report note): CORE_PASS retires=213 stores=0 cycles=1024 stalls=17 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_lbu": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@10275ns:(report note): CORE_PASS retires=213 stores=0 cycles=1024 stalls=17 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_ld_st": {
+    "status": "PASS",
+    "seconds": 1.11,
+    "result": "sim\\tb_core.vhd:300:13:@97485ns:(report note): CORE_PASS retires=923 stores=193 cycles=9745 stalls=406 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_lh": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@10245ns:(report note): CORE_PASS retires=229 stores=0 cycles=1021 stalls=15 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_lhu": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@11685ns:(report note): CORE_PASS retires=238 stores=0 cycles=1165 stalls=19 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_lrsc": {
+    "status": "PASS",
+    "seconds": 4.38,
+    "result": "sim\\tb_core.vhd:300:13:@434325ns:(report note): CORE_PASS retires=6201 stores=1027 cycles=43429 stalls=35791 mispredictions=5 out_of_order=0"
+  },
+  "axi/upstream_lui": {
+    "status": "PASS",
+    "seconds": 0.5,
+    "result": "sim\\tb_core.vhd:300:13:@1575ns:(report note): CORE_PASS retires=25 stores=0 cycles=154 stalls=3 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_lw": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@11505ns:(report note): CORE_PASS retires=243 stores=0 cycles=1147 stalls=17 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_mul": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@18675ns:(report note): CORE_PASS retires=419 stores=0 cycles=1864 stalls=41 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_mulh": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@18675ns:(report note): CORE_PASS retires=419 stores=0 cycles=1864 stalls=44 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_mulhsu": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@18675ns:(report note): CORE_PASS retires=419 stores=0 cycles=1864 stalls=44 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_mulhu": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@18675ns:(report note): CORE_PASS retires=419 stores=0 cycles=1864 stalls=44 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_or": {
+    "status": "PASS",
+    "seconds": 0.69,
+    "result": "sim\\tb_core.vhd:300:13:@19365ns:(report note): CORE_PASS retires=448 stores=0 cycles=1933 stalls=30 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_ori": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@7425ns:(report note): CORE_PASS retires=165 stores=0 cycles=739 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_rem": {
+    "status": "PASS",
+    "seconds": 0.63,
+    "result": "sim\\tb_core.vhd:300:13:@3255ns:(report note): CORE_PASS retires=56 stores=0 cycles=322 stalls=8 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_remu": {
+    "status": "PASS",
+    "seconds": 0.52,
+    "result": "sim\\tb_core.vhd:300:13:@3285ns:(report note): CORE_PASS retires=56 stores=0 cycles=325 stalls=17 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_sb": {
+    "status": "PASS",
+    "seconds": 0.72,
+    "result": "sim\\tb_core.vhd:300:13:@28305ns:(report note): CORE_PASS retires=414 stores=35 cycles=2827 stalls=222 mispredictions=33 out_of_order=0"
+  },
+  "axi/upstream_sh": {
+    "status": "PASS",
+    "seconds": 0.75,
+    "result": "sim\\tb_core.vhd:300:13:@33285ns:(report note): CORE_PASS retires=467 stores=35 cycles=3325 stalls=188 mispredictions=33 out_of_order=0"
+  },
+  "axi/upstream_simple": {
+    "status": "PASS",
+    "seconds": 0.51,
+    "result": "sim\\tb_core.vhd:300:13:@305ns:(report note): CORE_PASS retires=1 stores=0 cycles=27 stalls=8 mispredictions=0 out_of_order=0"
+  },
+  "axi/upstream_sll": {
+    "status": "PASS",
+    "seconds": 0.68,
+    "result": "sim\\tb_core.vhd:300:13:@20085ns:(report note): CORE_PASS retires=453 stores=0 cycles=2005 stalls=24 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_slli": {
+    "status": "PASS",
+    "seconds": 0.58,
+    "result": "sim\\tb_core.vhd:300:13:@9615ns:(report note): CORE_PASS retires=201 stores=0 cycles=958 stalls=17 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_slt": {
+    "status": "PASS",
+    "seconds": 0.66,
+    "result": "sim\\tb_core.vhd:300:13:@18345ns:(report note): CORE_PASS retires=419 stores=0 cycles=1831 stalls=28 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_slti": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@9435ns:(report note): CORE_PASS retires=197 stores=0 cycles=940 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_sltiu": {
+    "status": "PASS",
+    "seconds": 0.58,
+    "result": "sim\\tb_core.vhd:300:13:@9435ns:(report note): CORE_PASS retires=197 stores=0 cycles=940 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_sltu": {
+    "status": "PASS",
+    "seconds": 0.67,
+    "result": "sim\\tb_core.vhd:300:13:@18345ns:(report note): CORE_PASS retires=419 stores=0 cycles=1831 stalls=28 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_sra": {
+    "status": "PASS",
+    "seconds": 0.7,
+    "result": "sim\\tb_core.vhd:300:13:@21075ns:(report note): CORE_PASS retires=472 stores=0 cycles=2104 stalls=27 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_srai": {
+    "status": "PASS",
+    "seconds": 0.6,
+    "result": "sim\\tb_core.vhd:300:13:@10305ns:(report note): CORE_PASS retires=216 stores=0 cycles=1027 stalls=18 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_srl": {
+    "status": "PASS",
+    "seconds": 0.68,
+    "result": "sim\\tb_core.vhd:300:13:@21075ns:(report note): CORE_PASS retires=466 stores=0 cycles=2104 stalls=35 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_srli": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@9855ns:(report note): CORE_PASS retires=210 stores=0 cycles=982 stalls=12 mispredictions=13 out_of_order=0"
+  },
+  "axi/upstream_st_ld": {
+    "status": "PASS",
+    "seconds": 0.75,
+    "result": "sim\\tb_core.vhd:300:13:@36585ns:(report note): CORE_PASS retires=443 stores=49 cycles=3655 stalls=38 mispredictions=1 out_of_order=0"
+  },
+  "axi/upstream_sub": {
+    "status": "PASS",
+    "seconds": 0.66,
+    "result": "sim\\tb_core.vhd:300:13:@18345ns:(report note): CORE_PASS retires=417 stores=0 cycles=1831 stalls=29 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_sw": {
+    "status": "PASS",
+    "seconds": 0.84,
+    "result": "sim\\tb_core.vhd:300:13:@34185ns:(report note): CORE_PASS retires=474 stores=34 cycles=3415 stalls=210 mispredictions=33 out_of_order=0"
+  },
+  "axi/upstream_xor": {
+    "status": "PASS",
+    "seconds": 0.87,
+    "result": "sim\\tb_core.vhd:300:13:@19185ns:(report note): CORE_PASS retires=447 stores=0 cycles=1915 stalls=26 mispredictions=31 out_of_order=0"
+  },
+  "axi/upstream_xori": {
+    "status": "PASS",
+    "seconds": 0.59,
+    "result": "sim\\tb_core.vhd:300:13:@7605ns:(report note): CORE_PASS retires=167 stores=0 cycles=757 stalls=18 mispredictions=13 out_of_order=0"
+  }
+}

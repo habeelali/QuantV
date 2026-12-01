@@ -1,0 +1,26 @@
+{
+  "ghdl/tb_interrupts": {
+    "status": "PASS",
+    "result": "sim\\tb_interrupts.vhd:140:5:@15100ns:(report note): INTERRUPTS_PASS checks=127"
+  },
+  "ghdl/tb_soc_interrupts": {
+    "status": "PASS",
+    "result": "sim\\tb_soc_interrupts.vhd:81:11:@20775ns:(report note): SOC_INTERRUPTS_PASS retires=160 cycles=2074"
+  },
+  "ghdl/tb_soc_interrupts_uncached": {
+    "status": "PASS",
+    "result": "sim\\tb_soc_interrupts.vhd:81:11:@14205ns:(report note): SOC_INTERRUPTS_PASS retires=160 cycles=1417"
+  },
+  "xsim/tb_interrupts": {
+    "status": "PASS",
+    "result": "Note: INTERRUPTS_PASS checks=127"
+  },
+  "xsim/tb_soc_interrupts": {
+    "status": "PASS",
+    "result": "Note: SOC_INTERRUPTS_PASS retires=160 cycles=2074"
+  },
+  "xsim/tb_soc_interrupts_uncached": {
+    "status": "PASS",
+    "result": "Note: SOC_INTERRUPTS_PASS retires=160 cycles=1417"
+  }
+}

@@ -1,0 +1,110 @@
+#!/bin/sh
+# rvfetch: neofetch-style login splash for the QuantV core.
+# Logo: the chip package with the RV mark (RISC-V blue and gold). The
+# information is read from the running system: /proc, the device tree, sysfs.
+# Fits the 80x30 framebuffer console. At 50 MHz a fork costs about 0.5 s, so
+# everything uses shell built-ins except one od for the device-tree cells.
+
+e=''
+if [ -t 1 ]; then
+  P="${e}[0;37m" R="${e}[1;34m" V="${e}[1;33m" T="${e}[1;37m" N="${e}[0m"
+  K="${e}[1;34m" U="${e}[1;33m"
+else
+  P= R= V= T= N= K= U=
+fi
+
+dt=/proc/device-tree
+read -r compat < $dt/cpus/cpu@0/compatible 2> /dev/null
+{ read -r x; read -r x; IFS=: read -r x isa; IFS=: read -r x mmu; } < /proc/cpuinfo
+isa=${isa# }; mmu=${mmu# }
+{ read -r x mem_total x; read -r x; read -r x mem_avail x; } < /proc/meminfo
+read -r up x < /proc/uptime; up=${up%%.*}
+read -r kernel < /proc/sys/kernel/osrelease
+read -r host < /proc/sys/kernel/hostname
+{ read -r x; IFS='=' read -r x os_version; } < /etc/os-release 2> /dev/null
+
+harts=0; for x in $dt/cpus/cpu@*; do [ -d "$x" ] && harts=$((harts + 1)); done
+
+mhz=
+set -- $(od -An -tu1 $dt/cpus/cpu@0/clock-frequency 2> /dev/null)
+[ $# -ge 4 ] && mhz="$(( (($1 << 24) | ($2 << 16) | ($3 << 8) | $4) / 1000000 ))MHz"
+
+# read drops the NUL between compatible strings: match on the prefix.
+case $compat in
+  quantv,rv32-ooo*) cpu="QuantV out-of-order" ;;
+  *) cpu="QuantV" ;;
+esac
+cpu="$cpu ($harts)${mhz:+ @ $mhz}"
+
+cache=
+for c in /sys/devices/system/cpu/cpu0/cache/index*; do
+  [ -r "$c/size" ] || continue
+  read -r size < "$c/size"; read -r type < "$c/type"
+  case $type in Instruction) cache="${cache}L1i ${size}, " ;; Data) cache="${cache}L1d ${size}, " ;; esac
+done
+cache=${cache%, }
+
+ip=
+for word in $(ip -4 -o addr show eth0 2> /dev/null); do
+  [ "$next" = 1 ] && ip="$ip${word%/*} "
+  next=0; [ "$word" = inet ] && next=1
+done
+ip=${ip% }
+
+if [ $up -ge 86400 ]; then uptime="$((up / 86400)) days, $((up % 86400 / 3600)) hours"
+elif [ $up -ge 3600 ]; then uptime="$((up / 3600)) hours, $((up % 3600 / 60)) mins"
+else uptime="$((up / 60)) mins"; fi
+memory="$(( (mem_total - mem_avail) / 1024 ))MiB / $(( mem_total / 1024 ))MiB"
+user=${USER:-root}
+title="${U}${user}${N}@${U}${host}${N}"
+rule=""; n=$(( ${#user} + ${#host} + 1 )); while [ $n -gt 0 ]; do rule="$rule-"; n=$((n - 1)); done
+
+set -- \
+  "      ${P}|  |  |  |  |  |  |  |   ${N}" \
+  "    ${P}.-----------------------.  ${N}" \
+  "  ${P}--|                       |--${N}" \
+  "  ${P}--|  ${R}#######    ${V}##    ##  ${P}|--${N}" \
+  "  ${P}--|  ${R}##    ##   ${V}##    ##  ${P}|--${N}" \
+  "  ${P}--|  ${R}##    ##   ${V}##    ##  ${P}|--${N}" \
+  "  ${P}--|  ${R}#######    ${V}##    ##  ${P}|--${N}" \
+  "  ${P}--|  ${R}##  ##      ${V}##  ##   ${P}|--${N}" \
+  "  ${P}--|  ${R}##   ##      ${V}####    ${P}|--${N}" \
+  "  ${P}--|  ${R}##    ##      ${V}##     ${P}|--${N}" \
+  "  ${P}--|                       |--${N}" \
+  "  ${P}--|      ${T}Q u a n t V      ${P}|--${N}" \
+  "    ${P}'-----------------------'  ${N}" \
+  "      ${P}|  |  |  |  |  |  |  |   ${N}"
+i=0; for line in "$@"; do i=$((i + 1)); eval "a$i=\$line"; done
+blank='                               '
+
+n=0
+out() {  # one info line next to the next logo line
+  n=$((n + 1))
+  eval "art=\${a$n:-\$blank}"
+  printf '%s   %s\n' "$art" "$1"
+}
+kv() { out "${K}$1${N}: $2"; }
+
+printf '\n'
+out "$title"
+out "$rule"
+kv OS "Buildroot ${os_version:-?} riscv32"
+kv Host "Xilinx Zynq-7010 (XC7Z010)"
+kv Kernel "$kernel"
+kv Uptime "$uptime"
+kv Shell "ash"
+kv CPU "$cpu"
+kv ISA "${isa:-rv32ima}"
+kv MMU "${mmu:-sv32}"
+[ -n "$cache" ] && kv Cache "$cache"
+kv Memory "$memory"
+[ -n "$ip" ] && kv "Local IP" "$ip"
+while [ $n -lt 12 ]; do out ""; done
+if [ -n "$N" ]; then
+  c=""; for k in 0 1 2 3 4 5 6 7; do c="$c${e}[4${k}m   "; done
+  out "$c${N}"
+  c=""; for k in 0 1 2 3 4 5 6 7; do c="$c${e}[10${k}m   "; done
+  out "$c${N}"
+fi
+while [ $n -lt 14 ]; do out ""; done
+printf '\n'

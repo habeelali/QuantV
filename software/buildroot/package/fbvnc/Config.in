@@ -1,0 +1,6 @@
+config BR2_PACKAGE_FBVNC
+	bool "fbvnc"
+	depends on BR2_PACKAGE_LIBVNCSERVER
+	help
+	  Serve /dev/fb0 over VNC and inject VNC keyboard input
+	  through uinput.

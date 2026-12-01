@@ -1,0 +1,141 @@
+
+OpenSBI v1.6
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : Custom RV32IMA PL SoC on EBAZ4205
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 1000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : ---
+Platform Shutdown Device    : ---
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x8000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 2 KB (reserved), 10 KB (used), 24 KB (free)
+Firmware Scratch Size       : 4096 B (total), 256 B (used), 3840 B (free)
+Runtime SBI Version         : 2.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,pmu,dbcn,legacy
+Experimental SBI Extensions : fwft,sse
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x10001000-0x10001fff M: (I,R,W) S/U: (R,W)
+Domain0 Region01            : 0x02000000-0x0200ffff M: (I,R,W) S/U: ()
+Domain0 Region02            : 0x08040000-0x0805ffff M: (R,W) S/U: ()
+Domain0 Region03            : 0x08000000-0x0803ffff M: (R,X) S/U: ()
+Domain0 Region04            : 0x40000000-0x43ffffff M: (I,R,W) S/U: (R,W)
+Domain0 Region05            : 0x00000000-0xffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x08400000
+Domain0 Next Arg1           : 0x0e000000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv32ima
+Boot HART ISA Extensions    : zicntr,zihpm
+Boot HART PMP Count         : 8
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 32
+Boot HART MHPM Info         : 4 (0x00000078)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x00000222
+Boot HART MEDELEG           : 0x0000b109
+[    0.000000] Linux version 6.12.0 (root@DESKTOP-C6GLVNS) (riscv64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #6 Thu Nov  5 11:55:15 PKT 2026
+[    0.000000] OF: fdt: Ignoring memory range 0x8000000 - 0x8400000
+[    0.000000] Machine model: Custom RV32IMA PL SoC on EBAZ4205
+[    0.000000] SBI specification v2.0 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x10006
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] SBI DBCN extension detected
+[    0.000000] earlycon: ns16550a0 at MMIO32 0x10001000 (options '115200n8')
+[    0.000000] printk: legacy bootconsole [ns16550a0] enabled
+[    0.000000] OF: reserved mem: 0x08000000..0x0803ffff (256 KiB) nomap non-reusable mmode_resv1@8000000
+[    0.000000] OF: reserved mem: 0x08040000..0x0805ffff (128 KiB) nomap non-reusable mmode_resv0@8040000
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000008400000-0x000000000fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000008400000-0x000000000fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000008400000-0x000000000fffffff]
+[    0.000000] riscv: base ISA extensions aim
+[    0.000000] riscv: ELF capabilities aim
+[    0.000000] Kernel command line: console=ttyS0,115200 earlycon
+[    0.000000] Dentry cache hash table entries: 16384 (order: 4, 65536 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 8192 (order: 3, 32768 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 31744
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[    0.000088] sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
+[    0.005578] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=10000)
+[    0.007846] pid_max: default: 32768 minimum: 301
+[    0.015260] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.017417] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.104705] ASID allocator using 9 bits (512 entries)
+[    0.125203] Memory: 103956K/126976K available (2725K kernel code, 8665K rwdata, 4096K rodata, 4132K init, 197K bss, 22736K reserved, 0K cma-reserved)
+[    0.142409] devtmpfs: initialized
+[    0.226192] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.228477] futex hash table entries: 256 (order: -1, 3072 bytes, linear)
+[    0.279016] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.398443] pps_core: LinuxPPS API ver. 1 registered
+[    0.399784] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.403397] PTP clock support registered
+[    0.440836] clocksource: Switched to clocksource riscv_clocksource
+[    0.535643] NET: Registered PF_INET protocol family
+[    0.546380] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.579104] tcp_listen_portaddr_hash hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.582639] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.585509] TCP established hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.587862] TCP bind hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.590678] TCP: Hash tables configured (established 1024 bind 1024)
+[    0.595944] UDP hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.598192] UDP-Lite hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.606572] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.662319] Unpacking initramfs...
+[    0.672722] workingset: timestamp_bits=30 max_order=15 bucket_order=0
+[    1.092074] riscv-plic: interrupt-controller@40000000: mapped 8 interrupts with 1 handlers for 2 contexts.
+[    1.365798] Freeing initrd memory: 280K
+[    1.437833] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    1.490416] printk: legacy console [ttyS0] disabled
+[    1.510161] 10001000.serial: ttyS0 at MMIO 0x10001000 (irq = 1, base_baud = 3125000) is a 16550A
+[    1.514691] printk: legacy console [ttyS0] enabled
+[    1.514691] printk: legacy console [ttyS0] enabled
+[    1.517328] printk: legacy bootconsole [ns16550a0] disabled
+[    1.517328] printk: legacy bootconsole [ns16550a0] disabled
+[    1.588663] liteeth 10020000.ethernet eth0: irq 2 slots: tx 2 rx 4 size 2048
+[    1.604064] NET: Registered PF_PACKET protocol family
+[    2.058261] clk: Disabling unused clocks
+[    2.238946] Freeing unused kernel image (initmem) memory: 4132K
+[    2.244237] Run /init as init process
+RV32_LINUX_USERSPACE_READY
+
+
+BusyBox v1.37.0 (2026-10-27 11:04:14 PKT) built-in shell (ash)
+
+# echo RV32_SHELL_OK
+uname -a
+cat /proc/cpuinfo
+RV32_SHELL_OK

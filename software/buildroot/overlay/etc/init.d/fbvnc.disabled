@@ -1,0 +1,14 @@
+#!/bin/sh
+# Serve the framebuffer console (tty1) over VNC on port 5900.
+case "$1" in
+  start)
+    [ -c /dev/fb0 ] || { echo "fbvnc: no /dev/fb0"; exit 0; }
+    printf "Starting fbvnc: "
+    start-stop-daemon -S -b -q -m -p /var/run/fbvnc.pid -x /usr/bin/fbvnc && echo "OK" || echo "FAIL"
+    ;;
+  stop)
+    printf "Stopping fbvnc: "
+    start-stop-daemon -K -q -p /var/run/fbvnc.pid && echo "OK" || echo "FAIL"
+    ;;
+  restart) "$0" stop; "$0" start ;;
+esac

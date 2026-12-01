@@ -1,0 +1,18 @@
+#!/bin/sh
+# game: Doom (shareware) on the framebuffer console, the screen the FPGA streams
+# to the PC viewer (scripts/rvview.py). Keys come from the viewer through
+# rvinput: arrows move, Ctrl fires, Space opens, Shift runs, Esc is the menu.
+# From SSH or the serial console it starts Doom on the screen console instead.
+wad=/usr/share/games/doom/doom1.wad
+case "$(tty)" in
+  /dev/tty[0-9]*)
+    printf '\033[?25l\033[H\033[J'          # hide the console cursor
+    fbdoom -iwad "$wad" "$@"
+    printf '\033[?25h\033[H\033[J'
+    ;;
+  *)
+    echo "game: starting Doom on the screen console (keys from the stream viewer)"
+    setsid sh -c "printf '\033[?25l' > /dev/tty1; fbdoom -iwad $wad $*; printf '\033[?25h\033[H\033[J' > /dev/tty1" \
+      < /dev/tty1 > /var/log/game.log 2>&1 &
+    ;;
+esac

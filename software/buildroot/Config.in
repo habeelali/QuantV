@@ -1,0 +1,3 @@
+source "$BR2_EXTERNAL_RV32_PATH/package/fbvnc/Config.in"
+source "$BR2_EXTERNAL_RV32_PATH/package/rvstream/Config.in"
+source "$BR2_EXTERNAL_RV32_PATH/package/fbdoom/Config.in"

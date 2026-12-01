@@ -1,0 +1,8 @@
+config BR2_PACKAGE_FBDOOM
+	bool "fbdoom"
+	help
+	  fbDOOM: Doom drawing straight to /dev/fb0 with console
+	  keyboard input, plus the shareware DOOM1.WAD. Started with
+	  "game" (overlay /usr/bin/game).
+
+	  https://github.com/maximevince/fbDOOM

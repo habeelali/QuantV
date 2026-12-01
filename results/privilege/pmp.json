@@ -1,0 +1,18 @@
+{
+  "ghdl_axi0_cache0": {
+    "status": "PASS",
+    "result": "sim\\tb_core.vhd:241:13:@5925ns:(report note): PRIVILEGE_PASS retires=212 cycles=589"
+  },
+  "ghdl_axi0_cache1": {
+    "status": "PASS",
+    "result": "sim\\tb_core.vhd:241:13:@10135ns:(report note): PRIVILEGE_PASS retires=208 cycles=1010"
+  },
+  "ghdl_axi1_cache0": {
+    "status": "PASS",
+    "result": "sim\\tb_core.vhd:241:13:@25725ns:(report note): PRIVILEGE_PASS retires=209 cycles=2569"
+  },
+  "ghdl_axi1_cache1": {
+    "status": "PASS",
+    "result": "sim\\tb_core.vhd:241:13:@18515ns:(report note): PRIVILEGE_PASS retires=208 cycles=1848"
+  }
+}

@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuantV datasheet</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1a1a1a; --mute:#5b5b5b; --rule:#c9c9c9; --band:#f1f1ef; --accent:#24466e; }
+  html { background:#fff; }
+  body { margin:0 auto; max-width:180mm; color:var(--ink); background:#fff;
+         font:9.6pt/1.42 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  header { border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:14px;
+           display:flex; justify-content:space-between; align-items:flex-end; }
+  header .name { font-size:20pt; font-weight:700; letter-spacing:-0.3px; }
+  header .sub { font-size:10.5pt; color:var(--mute); margin-top:2px; }
+  header .meta { text-align:right; font-size:8.6pt; color:var(--mute); line-height:1.5; }
+  h2 { font-size:11.5pt; margin:18px 0 6px; padding-bottom:3px; border-bottom:1px solid var(--rule);
+       color:var(--accent); break-after:avoid; }
+  h3 { font-size:10pt; margin:12px 0 4px; break-after:avoid; }
+  p { margin:0 0 7px; }
+  ul { margin:0 0 8px; padding-left:16px; }
+  li { margin:1px 0; }
+  table { width:100%; border-collapse:collapse; margin:4px 0 10px; font-size:8.8pt; break-inside:avoid; }
+  th, td { text-align:left; padding:3px 6px; border-bottom:1px solid #e2e2e2; vertical-align:top; }
+  th { background:var(--band); font-weight:600; border-bottom:1px solid var(--rule); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  code { font:8.6pt Consolas, "Cascadia Mono", monospace; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; }
+  .note { font-size:8.4pt; color:var(--mute); }
+  figure { margin:6px 0 10px; break-inside:avoid; }
+  figcaption { font-size:8.4pt; color:var(--mute); margin-top:3px; }
+  svg text { font-family:"Segoe UI", Arial, sans-serif; }
+  .page-break { break-before:page; }
+  footer { margin-top:16px; border-top:1px solid var(--rule); padding-top:5px; font-size:8pt; color:var(--mute); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="name">QuantV</div>
+    <div class="sub">32-bit RISC-V out-of-order processor core</div>
+  </div>
+  <div class="meta">Datasheet, revision 1.0<br>December 2026</div>
+</header>
+
+<h2>1. Description</h2>
+<p>QuantV is a single-hart RV32IMA processor core written in VHDL-2008. It decodes and renames one
+instruction per cycle, issues out of order from a 4-entry issue queue to three execution units,
+and commits in order from an 8-entry reorder buffer, so exceptions and interrupts are precise.
+It has machine, supervisor and user modes, Sv32 virtual memory with hardware A/D updates and
+8 PMP entries, which is enough to run an unmodified Linux 6.12 kernel with OpenSBI as M-mode firmware.</p>
+<p>The reference implementation runs at 50 MHz in the programmable logic of a Xilinx Zynq-7010
+(XC7Z010-1CLG400) on an EBAZ4205 board, with 8 KiB instruction and data caches and the Zynq's
+DDR3 as main memory. All numbers in this document come from that implementation unless stated otherwise.</p>
+
+<div class="cols">
+<div>
+<h3>Features</h3>
+<ul>
+  <li>RV32I, M, A, Zicsr, Zifencei; little endian</li>
+  <li>M, S and U privilege modes with trap delegation</li>
+  <li>Sv32 MMU, separate 8-entry I and D TLBs, hardware page walker, hardware A/D bit updates</li>
+  <li>8 PMP entries (TOR, NA4, NAPOT)</li>
+  <li>ROB-based register renaming, 8 entries</li>
+  <li>4-entry issue queue with operand capture; back-to-back dependent ALU operations</li>
+  <li>Loads issue ahead of older stores once addresses are known not to overlap</li>
+  <li>4-entry committed store buffer that drains in idle data-port cycles</li>
+  <li>64-entry tagged BTB with 2-bit counters</li>
+  <li>Single-cycle DSP multiplier (3-cycle unit latency), radix-2 divider with early exit</li>
+  <li>cycle, time, instret and four event counters</li>
+</ul>
+</div>
+<div>
+<h3>Key figures (reference implementation)</h3>
+<table>
+  <tr><td>Clock</td><td class="n">50 MHz</td></tr>
+  <tr><td>CoreMark 1.0</td><td class="n">73.62</td></tr>
+  <tr><td>CoreMark/MHz</td><td class="n">1.47</td></tr>
+  <tr><td>Core logic (no caches)</td><td class="n">11,046 LUTs, 4,704 FFs</td></tr>
+  <tr><td>DSP48E1 slices</td><td class="n">4</td></tr>
+  <tr><td>Setup slack at 50 MHz</td><td class="n">+0.391 ns</td></tr>
+  <tr><td>L1 caches</td><td class="n">8 KiB I + 8 KiB D</td></tr>
+  <tr><td>Load-to-use, L1 hit</td><td class="n">3 cycles</td></tr>
+  <tr><td>Branch mispredict penalty</td><td class="n">about 6 cycles</td></tr>
+  <tr><td>Operating system</td><td class="n">Linux 6.12, OpenSBI 1.6</td></tr>
+</table>
+</div>
+</div>
+
+<h2>2. Block diagram</h2>
+<figure>
+<svg viewBox="0 0 700 334" width="100%" role="img" aria-label="Core block diagram">
+  <defs>
+    <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#333"/>
+    </marker>
+  </defs>
+  <g fill="#fff" stroke="#333" stroke-width="1.1">
+    <!-- front end -->
+    <rect x="10"  y="20" width="118" height="54" rx="3"/>
+    <rect x="158" y="20" width="92"  height="54" rx="3"/>
+    <rect x="280" y="20" width="132" height="54" rx="3"/>
+    <rect x="442" y="20" width="248" height="54" rx="3" fill="#eef2f7"/>
+    <!-- back end -->
+    <rect x="280" y="112" width="132" height="54" rx="3"/>
+    <rect x="442" y="104" width="76" height="34" rx="3"/>
+    <rect x="442" y="146" width="76" height="34" rx="3"/>
+    <rect x="280" y="188" width="132" height="34" rx="3"/>
+    <rect x="442" y="188" width="76" height="34" rx="3"/>
+    <rect x="560" y="112" width="130" height="54" rx="3"/>
+    <!-- memory -->
+    <rect x="10"  y="112" width="118" height="54" rx="3"/>
+    <rect x="10"  y="252" width="118" height="44" rx="3" fill="#f4f4f2"/>
+    <rect x="158" y="252" width="110" height="44" rx="3"/>
+    <rect x="442" y="252" width="104" height="44" rx="3"/>
+    <rect x="576" y="252" width="114" height="44" rx="3" fill="#f4f4f2"/>
+    <rect x="294" y="252" width="118" height="44" rx="3"/>
+  </g>
+  <g font-size="10.5" fill="#1a1a1a" text-anchor="middle">
+    <text x="69"  y="42" font-weight="600">Fetch</text>
+    <text x="69"  y="58" font-size="9.5" fill="#555">PC, BTB 64 entries</text>
+    <text x="204" y="42" font-weight="600">Fetch queue</text>
+    <text x="204" y="58" font-size="9.5" fill="#555">3 entries</text>
+    <text x="346" y="42" font-weight="600">Decode, rename</text>
+    <text x="346" y="58" font-size="9.5" fill="#555">map table, 1 per cycle</text>
+    <text x="566" y="42" font-weight="600">Reorder buffer</text>
+    <text x="566" y="58" font-size="9.5" fill="#555">8 entries, in-order commit, traps</text>
+
+    <text x="346" y="134" font-weight="600">Issue queue</text>
+    <text x="346" y="150" font-size="9.5" fill="#555">4 entries, oldest ready first</text>
+    <text x="480" y="125" font-weight="600">ALU</text>
+    <text x="480" y="167" font-weight="600">MUL / DIV</text>
+    <text x="346" y="209" font-weight="600">Load / store queues</text>
+    <text x="480" y="209" font-weight="600">LSU</text>
+    <text x="625" y="134" font-weight="600">CSR, PMP</text>
+    <text x="625" y="150" font-size="9.5" fill="#555">counters, interrupts</text>
+
+    <text x="69"  y="134" font-weight="600">MMU</text>
+    <text x="69"  y="150" font-size="9.5" fill="#555">I/D TLB 8+8, walker</text>
+    <text x="69"  y="271" font-weight="600">L1 I-cache</text>
+    <text x="69"  y="286" font-size="9.5" fill="#555">8 KiB, direct mapped</text>
+    <text x="213" y="271" font-weight="600">Arbiter</text>
+    <text x="213" y="286" font-size="9.5" fill="#555">data side first</text>
+    <text x="353" y="271" font-weight="600">AXI4 master</text>
+    <text x="353" y="286" font-size="9.5" fill="#555">8-beat bursts</text>
+    <text x="494" y="271" font-weight="600">Store buffer</text>
+    <text x="494" y="286" font-size="9.5" fill="#555">4 entries</text>
+    <text x="633" y="271" font-weight="600">L1 D-cache</text>
+    <text x="633" y="286" font-size="9.5" fill="#555">8 KiB, write combining</text>
+  </g>
+  <g stroke="#333" stroke-width="1.1" fill="none" marker-end="url(#ah)">
+    <path d="M128,47 H156"/>
+    <path d="M250,47 H278"/>
+    <path d="M412,47 H440"/>
+    <path d="M346,74 V110"/>
+    <path d="M346,74 V96 H220 V205 H278"/>
+    <path d="M412,128 H440"/>
+    <path d="M412,155 H440"/>
+    <path d="M412,205 H440"/>
+    <path d="M518,121 H538 V76"/>
+    <path d="M518,163 H546 V76"/>
+    <path d="M518,205 H554 V76"/>
+    <path d="M625,74 V110"/>
+    <path d="M480,222 V250"/>
+    <path d="M546,274 H574"/>
+    <path d="M69,74 V110"/>
+    <path d="M69,166 V250"/>
+    <path d="M128,274 H156"/>
+    <path d="M633,296 V312 H213 V298"/>
+    <path d="M268,274 H292"/>
+  </g>
+  <g stroke="#333" stroke-width="1.1" fill="none" stroke-dasharray="3 2" marker-end="url(#ah)">
+    <path d="M442,205 H430 V232 H128 V166"/>
+  </g>
+  <g font-size="9" fill="#555">
+    <text x="532" y="94" text-anchor="end">result buses c0, c1, c2</text>
+    <text x="140" y="228">D-side translation</text>
+    <text x="423" y="327" text-anchor="middle">D-side line fills and write bursts</text>
+  </g>
+</svg>
+<figcaption>Figure 1. Main blocks and data flow. The caches, arbiter and AXI master are part of the SoC
+around the core; the core itself has one instruction port and one data port. Result buses wake waiting
+issue-queue entries and write finished results into the reorder buffer.</figcaption>
+</figure>
+
+<h2>3. Instruction set and privilege</h2>
+<table>
+  <tr><th>Item</th><th>Support</th></tr>
+  <tr><td>Base ISA</td><td>RV32I. <code>misa</code> reports RV32IMASU.</td></tr>
+  <tr><td>Extensions</td><td>M (multiply, divide), A (LR/SC and AMOs on words), Zicsr, Zifencei</td></tr>
+  <tr><td>Not implemented</td><td>C, F, D, debug module (Sdext), hypervisor</td></tr>
+  <tr><td>Privilege modes</td><td>M, S, U; <code>medeleg</code>/<code>mideleg</code> delegation to S</td></tr>
+  <tr><td>Virtual memory</td><td>Sv32, 4 KiB pages and 4 MiB megapages, hardware A/D update, SFENCE.VMA</td></tr>
+  <tr><td>Physical memory protection</td><td>8 entries, TOR, NA4 and NAPOT, 34-bit physical addresses</td></tr>
+  <tr><td>Interrupts</td><td>Machine software, machine timer, machine external and supervisor external inputs</td></tr>
+  <tr><td>Misaligned access</td><td>Loads and stores trap; the access is not split in hardware</td></tr>
+  <tr><td>ID registers</td><td><code>mvendorid</code> 0, <code>marchid</code> 0, <code>mimpid</code> 1, <code>mhartid</code> 0</td></tr>
+</table>
+
+<h3>Counters</h3>
+<p><code>cycle</code>, <code>time</code> (from the platform timer input), <code>instret</code> and
+<code>hpmcounter3</code> to <code>hpmcounter6</code> are 64 bits wide. Access from S and U mode is controlled
+by <code>mcounteren</code> and <code>scounteren</code>, and <code>mcountinhibit</code> stops individual counters.
+Each event counter counts one of these events, chosen with <code>mhpmevent3</code> to <code>mhpmevent6</code>:</p>
+<table>
+  <tr><th class="n">Event</th><th>Counts cycles in which</th></tr>
+  <tr><td class="n">0</td><td>nothing (counter disabled)</td></tr>
+  <tr><td class="n">1</td><td>a decoded instruction is waiting but cannot dispatch</td></tr>
+  <tr><td class="n">2</td><td>the instruction cache reports a miss</td></tr>
+  <tr><td class="n">3</td><td>the data cache reports a miss</td></tr>
+  <tr><td class="n">4</td><td>a branch or jump redirects fetch after executing (mispredict)</td></tr>
+</table>
+
+<h2 class="page-break">4. Microarchitecture</h2>
+<h3>Front end</h3>
+<p>Fetch reads one instruction per cycle from the instruction port and predicts the next address with a
+64-entry BTB. Each BTB entry holds a full tag, a target and a 2-bit counter. There is no return-address
+stack, so a return is predicted from the BTB like any other jump. Fetched instructions wait in a 3-entry
+queue in front of decode.</p>
+
+<h3>Rename, issue and execute</h3>
+<p>Decode and rename handle one instruction per cycle. A map table points each architectural register at
+the reorder-buffer entry that will write it, so the ROB also serves as the rename register file. Operands
+come from the architectural register file, from a finished ROB entry, or from a result bus in the same cycle.</p>
+<p>ALU, branch and M-extension operations enter a 4-entry issue queue that stores operand values.
+Each cycle the oldest ready entry goes to the ALU and the oldest ready M operation goes to the multiply/divide
+unit. Three result buses wake waiting entries: c0 from the ALU, c1 from the M unit and c2 from the load/store
+unit. A dependent ALU operation issues in the cycle its producer executes, so a chain of additions runs at
+one per cycle. c2 is registered, which keeps the cache hit path out of wakeup and select.</p>
+
+<h3>Loads and stores</h3>
+<p>Loads and stores enter a 2-entry load queue and a 2-entry store queue, each in program order.
+A store to RAM leaves the store queue as soon as its address and data are ready. It is translated, checked
+against PMP and placed in the store buffer, and its ROB entry is marked done. Before a store reaches the
+head of the ROB it is translated only on a TLB hit, so a store that is later discarded never causes a page
+walk that sets the D bit. Committed stores drain from the store buffer to the data port in cycles that the
+load/store unit does not use. A pipeline flush drops store-buffer entries that have not committed.</p>
+<p>A load runs as soon as its base register is ready and every older store in the store queue and store buffer
+has a known address in a different word of the page. The comparison uses address bits 11 to 2, which are the
+same for every virtual alias of a physical word. A load to the same word as an older store waits for that
+store to reach the cache; there is no store-to-load forwarding. Loads outside the RAM window
+(<code>LOAD_OOO_BASE</code>/<code>LOAD_OOO_MASK</code>) wait for the head of the ROB and an empty store buffer.
+Device stores, AMOs, LR/SC and FENCE also run at the head with the store buffer empty.</p>
+
+<h3>Commit</h3>
+<p>The ROB commits one instruction per cycle. Exceptions are raised from the head entry and interrupts are taken
+only before the head instruction has had any effect, so both are precise. A mispredicted branch redirects fetch
+when it executes; younger work on the wrong path is discarded when the branch commits. CSR instructions,
+ECALL, EBREAK, xRET, WFI, SFENCE.VMA and FENCE.I dispatch alone, execute at the head and restart fetch after
+themselves.</p>
+
+<h3>Structure sizes</h3>
+<table>
+  <tr><th>Structure</th><th class="n">Entries</th><th>Notes</th></tr>
+  <tr><td>Fetch queue</td><td class="n">3</td><td>between fetch and decode</td></tr>
+  <tr><td>Branch target buffer</td><td class="n">64</td><td>full tags, 2-bit counters; <code>BP_INDEX_BITS</code></td></tr>
+  <tr><td>Reorder buffer</td><td class="n">8</td><td>also the rename registers</td></tr>
+  <tr><td>Issue queue</td><td class="n">4</td><td>ALU, branch and M operations</td></tr>
+  <tr><td>Load queue / store queue</td><td class="n">2 / 2</td><td>program order within each</td></tr>
+  <tr><td>Store buffer</td><td class="n">4</td><td>physical address, data and byte strobes</td></tr>
+  <tr><td>Instruction TLB / data TLB</td><td class="n">8 / 8</td><td>2<sup>TLB_BITS</sup> each; 32 KiB reach per TLB with 4 KiB pages</td></tr>
+  <tr><td>Result buses</td><td class="n">3</td><td>ALU, M unit, load/store unit</td></tr>
+</table>
+
+<h3>Measured latencies</h3>
+<p>Measured on the board under Linux with <code>software/bench/rvbench.c</code>, in core clock cycles.</p>
+<table>
+  <tr><th>Operation</th><th class="n">Cycles</th><th>Condition</th></tr>
+  <tr><td>add, dependent chain</td><td class="n">1.06</td><td>latency</td></tr>
+  <tr><td>add, 4 independent chains</td><td class="n">1.07</td><td>per instruction (IPC 0.93)</td></tr>
+  <tr><td>mul, dependent chain</td><td class="n">4.37</td><td>latency</td></tr>
+  <tr><td>divu, 32-bit dividend</td><td class="n">38.1</td><td>occupancy</td></tr>
+  <tr><td>divu, 7-bit dividend</td><td class="n">10.9</td><td>occupancy; leading zeros skipped</td></tr>
+  <tr><td>Branch, predicted taken or not taken</td><td class="n">1.15</td><td>per branch</td></tr>
+  <tr><td>Branch mispredict</td><td class="n">5.8</td><td>estimated penalty</td></tr>
+  <tr><td>Call and return</td><td class="n">6.95</td><td>no return-address stack</td></tr>
+  <tr><td>Load, L1 hit</td><td class="n">3.1</td><td>5.2 when the cache index bit 12 is predicted wrong</td></tr>
+  <tr><td>Load, L1 miss, DDR3</td><td class="n">45 to 55</td><td>working set 256 KiB to 4 MiB</td></tr>
+  <tr><td>Store then load, same word</td><td class="n">10.8</td><td>per pair, no forwarding</td></tr>
+  <tr><td>amoadd.w</td><td class="n">7.8</td><td>throughput, uncontended</td></tr>
+</table>
+
+<h2>5. Memory system (reference SoC)</h2>
+<p>The core has a native instruction port and a native data port. In the reference SoC each port goes through
+an 8 KiB direct-mapped cache with 32-byte lines and physical tags. Tags and valid bits share one LUT RAM;
+an invalidate clears it one line per cycle. The core sends each cache a hint with the address it expects to
+use next, so a correctly hinted read hit completes in the cycle it is presented. Cache index bit 12 is above the
+4 KiB page offset and is predicted from the previous translation; a wrong prediction costs two cycles.</p>
+<p>The data cache is write-through with no write allocate. Writes to RAM merge in a one-line write-combining
+buffer, which goes out as a single burst when the line is full, when another line is written, before a read
+miss or uncached access, or after 16 idle cycles. FENCE.I waits for the buffer to empty.</p>
+<p>An arbiter gives the data side priority and holds a grant until the last beat of a burst. The AXI4 master
+issues 8-beat read and write bursts and posts up to 15 writes to RAM before waiting for their responses.
+On the Zynq, it reaches the DDR3 controller through the 32-bit S_AXI_HP0 port.</p>
+<table>
+  <tr><th>Bandwidth, measured</th><th class="n">In L1 (4 KiB)</th><th class="n">DDR3 (4 MiB)</th></tr>
+  <tr><td>Read, one word per instruction</td><td class="n">60.4 MB/s</td><td class="n">30.0 MB/s</td></tr>
+  <tr><td>Write, one word per instruction</td><td class="n">45.7 MB/s</td><td class="n">45.7 MB/s</td></tr>
+  <tr><td>memset (musl)</td><td class="n">43.2 MB/s</td><td class="n">46.0 MB/s</td></tr>
+  <tr><td>memcpy (musl)</td><td class="n">20.3 MB/s</td><td class="n">12.6 MB/s</td></tr>
+</table>
+
+<h2 class="page-break">6. Interface</h2>
+<h3>Generics</h3>
+<table>
+  <tr><th>Generic</th><th>Default</th><th>Meaning</th></tr>
+  <tr><td><code>RESET_PC</code></td><td><code>0x00010000</code></td><td>first fetch address after reset</td></tr>
+  <tr><td><code>PREDICT_ENABLE</code></td><td>true</td><td>BTB on; off predicts every branch not taken</td></tr>
+  <tr><td><code>BP_INDEX_BITS</code></td><td>6</td><td>BTB size is 2<sup>BP_INDEX_BITS</sup> entries</td></tr>
+  <tr><td><code>ENABLE_M</code>, <code>ENABLE_A</code></td><td>true</td><td>M and A extensions</td></tr>
+  <tr><td><code>PRIVILEGED_ENABLE</code></td><td>false</td><td>CSRs, traps, S/U modes and PMP; off halts on the first fault</td></tr>
+  <tr><td><code>MMU_ENABLE</code></td><td>false</td><td>Sv32 translation (needs <code>PRIVILEGED_ENABLE</code>)</td></tr>
+  <tr><td><code>TLB_BITS</code></td><td>2</td><td>2<sup>TLB_BITS</sup> entries per TLB; the board uses 3</td></tr>
+  <tr><td><code>ATOMIC_BASE</code>, <code>ATOMIC_MASK</code></td><td><code>0x08000000</code>, <code>0xF8000000</code></td><td>RAM region. AMOs, LR/SC and page-table entries must be inside it; with the MMU built in, instructions are fetched only from it and from the boot BRAM at <code>0x00010000</code></td></tr>
+  <tr><td><code>LOAD_OOO_BASE</code>, <code>LOAD_OOO_MASK</code></td><td><code>0x08000000</code>, <code>0xF8000000</code></td><td>RAM window where loads may run speculatively and stores use the store buffer</td></tr>
+</table>
+
+<h3>Ports</h3>
+<table>
+  <tr><th>Signal</th><th>Dir.</th><th class="n">Width</th><th>Description</th></tr>
+  <tr><td><code>clk</code>, <code>resetn</code></td><td>in</td><td class="n">1</td><td>clock; reset, active low, synchronous</td></tr>
+  <tr><td><code>i_valid</code>, <code>i_addr</code></td><td>out</td><td class="n">1, 32</td><td>instruction fetch request</td></tr>
+  <tr><td><code>i_ready</code>, <code>i_rdata</code>, <code>i_error</code></td><td>in</td><td class="n">1, 32, 1</td><td>fetch completion, instruction word, access fault</td></tr>
+  <tr><td><code>d_valid</code>, <code>d_write</code>, <code>d_addr</code></td><td>out</td><td class="n">1, 1, 32</td><td>data request (physical address)</td></tr>
+  <tr><td><code>d_wdata</code>, <code>d_wstrb</code></td><td>out</td><td class="n">32, 4</td><td>store data and byte enables</td></tr>
+  <tr><td><code>d_ready</code>, <code>d_rdata</code>, <code>d_error</code></td><td>in</td><td class="n">1, 32, 1</td><td>data completion, load data, access fault</td></tr>
+  <tr><td><code>i_hint</code>, <code>d_hint</code></td><td>out</td><td class="n">32</td><td>address expected on the port next cycle (cache early read)</td></tr>
+  <tr><td><code>icache_invalidate</code>, <code>tlb_invalidate</code></td><td>out</td><td class="n">1</td><td>pulsed by FENCE.I and SFENCE.VMA</td></tr>
+  <tr><td><code>dstore_empty</code></td><td>in</td><td class="n">1</td><td>downstream write buffer empty; FENCE.I waits for it</td></tr>
+  <tr><td><code>irq_msip</code>, <code>irq_mtip</code>, <code>irq_meip</code>, <code>irq_seip</code></td><td>in</td><td class="n">1</td><td>interrupt request lines, level sensitive</td></tr>
+  <tr><td><code>time_value</code></td><td>in</td><td class="n">64</td><td>platform timer, read through the <code>time</code> CSR</td></tr>
+  <tr><td><code>event_imiss</code>, <code>event_dmiss</code></td><td>in</td><td class="n">1</td><td>cache miss strobes for the event counters</td></tr>
+  <tr><td><code>halted</code>, <code>fault_pc</code>, <code>fault_cause</code></td><td>out</td><td class="n">1, 32, 32</td><td>core stopped (bare profile) and the fault that stopped it</td></tr>
+  <tr><td><code>retire_valid</code>, <code>retire_pc</code>, <code>retire_insn</code>, <code>retire_data</code>, <code>retire_rd</code></td><td>out</td><td class="n">1, 32, 32, 32, 5</td><td>commit trace, one instruction per cycle</td></tr>
+  <tr><td><code>cycles</code>, <code>instret</code>, <code>stall_cycles</code>, <code>mispredictions</code></td><td>out</td><td class="n">64</td><td>free-running statistics</td></tr>
+</table>
+<p>Both ports use the same handshake. The core raises <code>valid</code> with the address (and write data) and keeps
+them stable until a cycle in which <code>ready</code> is high. That cycle completes the access: read data and the
+error flag are sampled with it. <code>ready</code> may be high in the same cycle as <code>valid</code>, which gives a
+zero-wait-state access. A cache line fill or burst is a series of single-word completions.</p>
+
+<h2>7. Reference implementation</h2>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Device</td><td>Xilinx Zynq-7010, XC7Z010-1CLG400 (EBAZ4205 board)</td></tr>
+  <tr><td>Tools</td><td>Vivado 2024.2</td></tr>
+  <tr><td>Core clock</td><td>50 MHz (FCLK_CLK0), worst setup slack +0.391 ns, worst hold slack +0.017 ns</td></tr>
+  <tr><td>Main memory</td><td>DDR3-1066 (533 MHz), 16 bit, 256 MiB on the board; the core uses 128 MiB at <code>0x08000000</code></td></tr>
+  <tr><td>Console and network</td><td>16550 UART, 100 Mbit/s Ethernet MAC on MII (LiteEth register layout)</td></tr>
+</table>
+<table>
+  <tr><th>Resource use after routing</th><th class="n">LUTs</th><th class="n">of which LUTRAM</th><th class="n">FFs</th><th class="n">RAMB36</th><th class="n">DSP48E1</th></tr>
+  <tr><td>QuantV core</td><td class="n">11,046</td><td class="n">408</td><td class="n">4,704</td><td class="n">0</td><td class="n">4</td></tr>
+  <tr><td>L1 data cache</td><td class="n">546</td><td class="n">184</td><td class="n">228</td><td class="n">2</td><td class="n">0</td></tr>
+  <tr><td>L1 instruction cache</td><td class="n">345</td><td class="n">152</td><td class="n">124</td><td class="n">2</td><td class="n">0</td></tr>
+  <tr><td>Whole board design</td><td class="n">15,102</td><td class="n">780</td><td class="n">8,245</td><td class="n">11</td><td class="n">4</td></tr>
+  <tr><td>XC7Z010 capacity</td><td class="n">17,600</td><td class="n">6,000</td><td class="n">35,200</td><td class="n">60</td><td class="n">80</td></tr>
+</table>
+
+<h3>Memory map of the reference SoC</h3>
+<table>
+  <tr><th>Address</th><th>Size</th><th>Device</th></tr>
+  <tr><td><code>0x0001_0000</code></td><td>16 KiB</td><td>boot BRAM (reset vector)</td></tr>
+  <tr><td><code>0x0200_0000</code></td><td>64 KiB</td><td>CLINT</td></tr>
+  <tr><td><code>0x0800_0000</code></td><td>128 MiB</td><td>DDR3</td></tr>
+  <tr><td><code>0x1000_0000</code></td><td>64 KiB</td><td>16550 UART (registers at <code>0x1000_1000</code>)</td></tr>
+  <tr><td><code>0x1002_0000</code></td><td>64 KiB</td><td>Ethernet MAC</td></tr>
+  <tr><td><code>0x4000_0000</code></td><td>64 MiB</td><td>PLIC</td></tr>
+  <tr><td><code>0xE000_0000</code></td><td>4 MiB</td><td>Zynq PS peripherals through S_AXI_GP0</td></tr>
+</table>
+
+<h2>8. Performance</h2>
+<table>
+  <tr><th>Benchmark</th><th class="n">Result</th><th>Conditions</th></tr>
+  <tr><td>CoreMark 1.0</td><td class="n">73.62 iterations/s</td><td>GCC 14.3.0, <code>-O2</code>, Linux 6.12 user process, 1100 iterations, 14.9 s</td></tr>
+  <tr><td>CoreMark/MHz</td><td class="n">1.47</td><td>at 50 MHz</td></tr>
+  <tr><td>System call (getppid)</td><td class="n">48.9 &micro;s</td><td>Linux 6.12</td></tr>
+  <tr><td>Anonymous page fault</td><td class="n">482 &micro;s</td><td>4 KiB page</td></tr>
+  <tr><td>fork, exit, wait</td><td class="n">27.7 ms</td><td>BusyBox userland</td></tr>
+</table>
+<p>The CoreMark run followed the EEMBC run rules: the stock Linux port, unmodified sources, a performance run with
+seeds 0x0, 0x0, 0x66 and a validation run with seeds 0x3415, 0x3415, 0x66, both longer than 10 s and both
+validated. The logs are in <code>results/coremark/</code>.</p>
+
+<h2>9. Verification</h2>
+<ul>
+  <li>91 RV32 programs (directed, random and the riscv-tests rv32ui/um/ua suites), each run on the native bus and on AXI,
+      with and without caches. Each run is checked against a reference model: the sequence of retired instructions, every store and the final register values</li>
+  <li>Firmware tests for privilege transitions, PMP, atomic traps and Sv32, on all four bus and cache configurations</li>
+  <li>Unit benches for the predictor, caches, multiply/divide, atomics, CSR file, PMP, MMU and Ethernet MAC, and an
+      interrupt bench for the CLINT and PLIC</li>
+  <li>A mutation check that disconnects the instruction-cache invalidate and confirms the self-modifying-code test fails</li>
+  <li>Linux 6.12 boot to a shell in a Verilator model of the SoC and on the board</li>
+</ul>
+
+<h2>10. Limitations and known issues</h2>
+<ul>
+  <li>One instruction is decoded, renamed and committed per cycle; IPC cannot exceed 1.</li>
+  <li>No compressed (C) or floating-point instructions, no debug module.</li>
+  <li>No store-to-load forwarding and no return-address stack.</li>
+  <li>The caches are direct mapped and the data cache is write-through, so streaming copies are limited by the DDR path
+      (about 12.6 MB/s for a 4 MiB memcpy).</li>
+  <li>The data-cache hint uses the virtual address, so whether a load hits in 3 or 5 cycles depends on where its page
+      lands in physical memory.</li>
+  <li>Misaligned loads and stores trap and must be emulated by firmware.</li>
+</ul>
+
+<h2>11. Revision history</h2>
+<table>
+  <tr><th>Revision</th><th>Date</th><th>Change</th></tr>
+  <tr><td>1.0</td><td>December 2026</td><td>First release: committed store buffer, CoreMark results</td></tr>
+</table>
+
+<footer>QuantV datasheet, revision 1.0. Source code, tests and build scripts are in the project repository.</footer>
+</body>
+</html>

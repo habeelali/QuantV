@@ -1,0 +1,8 @@
+alu (add/xor/shift)            103.9 ns/iter
+mul (32x32 low)                 96.6 ns/mul
+fixedmul (mul+mulh)            194.4 ns/op
+div (32/32)                    779.1 ns/div
+memset 1 MiB (stores)           30.1 MB/s
+memcpy 1 MiB                    10.4 MB/s
+random load (miss)            1030.2 ns/load
+sequential read                 14.0 MB/s

@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "mutant_detected": true,
+  "mutation": "disconnect instruction-cache invalidate",
+  "evidence": "build\\fence_mutant\\tb_core_mutant.vhd:278:13:@2385ns:(assertion failure): retirement identity mismatch actual 00020010 00128293 expected 00020010 00228293"
+}

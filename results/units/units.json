@@ -1,0 +1,38 @@
+{
+  "predictor": {
+    "status": "PASS",
+    "result": "Note: PREDICTOR_PASS checks=21"
+  },
+  "cache": {
+    "status": "PASS",
+    "result": "Note: CACHE_PASS checks=415 transactions=981"
+  },
+  "muldiv": {
+    "status": "PASS",
+    "result": "Note: MULDIV_PASS checks=5353"
+  },
+  "atomic": {
+    "status": "PASS",
+    "result": "Note: ATOMIC_PASS checks=601 reads=512 writes=443"
+  },
+  "csr": {
+    "status": "PASS",
+    "result": "Note: CSR_PASS checks=316"
+  },
+  "pmp": {
+    "status": "PASS",
+    "result": "Note: PMP_PASS checks=40349"
+  },
+  "mmu": {
+    "status": "PASS",
+    "result": "Note: MMU_PASS checks=305 PTE reads=574 writes=4"
+  },
+  "eth": {
+    "status": "PASS",
+    "result": "Note: ETH_PASS checks=54"
+  },
+  "fb_stream": {
+    "status": "PASS",
+    "result": "Note: FB_STREAM_PASS lines=6 cpu_frames=1"
+  }
+}

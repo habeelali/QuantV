@@ -1,0 +1,13 @@
+__pycache__/
+*.jou
+*.str
+*.wdb
+*.pb
+*.backup.log
+.Xil/
+build/
+vivado/
+reports/*
+!reports/.gitkeep
+third_party/riscv-tests/
+third_party/opensbi/

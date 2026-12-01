@@ -1,0 +1,7 @@
+; Original smoke payload: x1=5, x2=12, x3=17, then EBREAK.
+memory_initialization_radix=16;
+memory_initialization_vector=
+00500093,
+00708113,
+002081b3,
+00100073;

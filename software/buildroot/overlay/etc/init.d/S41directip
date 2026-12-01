@@ -1,0 +1,12 @@
+#!/bin/sh
+# Fixed second address for a direct PC-to-board cable, where no DHCP server
+# answers: the board is always reachable at 10.10.10.2/24 (give the PC
+# 10.10.10.1/24), and still takes a DHCP address when on a LAN.
+case "$1" in
+  start)
+    ip link set eth0 up 2> /dev/null
+    ip addr add 10.10.10.2/24 dev eth0 2> /dev/null
+    echo "eth0: direct-cable address 10.10.10.2/24"
+    ;;
+  stop) ip addr del 10.10.10.2/24 dev eth0 2> /dev/null ;;
+esac

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantV board</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --ink: #1d232b; --sub: #5d6773; --line: #e1e4e8;
+    --accent: #1f6fb0; --good: #23845a; --warn: #b7791f; --bad: #c0392b; --track: #e8ebef;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --panel: #191d22; --ink: #e6e9ed; --sub: #95a0ab; --line: #2a3037;
+      --accent: #5aa3e0; --good: #4cb782; --warn: #d9a23e; --bad: #e5675a; --track: #262c33; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px;
+    padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header .sub { color: var(--sub); font-size: 13px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line);
+    border-radius: 999px; font-size: 12.5px; color: var(--sub); background: var(--bg); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sub); }
+  .dot.ok { background: var(--good); } .dot.bad { background: var(--bad); } .dot.off { background: var(--track); }
+  main { display: grid; gap: 16px; padding: 16px 20px 28px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); max-width: 1400px; margin: 0 auto; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 16px; min-width: 0; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 12px; font-weight: 650; letter-spacing: 1.2px; text-transform: uppercase; color: var(--sub); margin: 0 0 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 5px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; color: var(--sub); font-weight: 600; }
+  td.v, th.v { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.k { color: var(--sub); }
+  .big { font-family: var(--mono); font-size: 34px; font-weight: 600; letter-spacing: -.5px; line-height: 1.1; }
+  .big small { font-size: 15px; color: var(--sub); font-weight: 500; margin-left: 4px; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 10px; }
+  .muted { color: var(--sub); font-size: 12.5px; }
+  .note { color: var(--sub); font-size: 12px; margin-top: 10px; }
+  .bar { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
+  svg.spark { width: 100%; height: 44px; display: block; }
+  button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--sub); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.danger { color: var(--bad); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  pre { margin: 0; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 340px; overflow: auto;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; color: var(--ink); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; align-items: start; }
+  .sect { font-size: 12px; font-weight: 650; color: var(--sub); padding-top: 10px; }
+  .delta-good { color: var(--good); } .delta-warn { color: var(--warn); } .delta-bad { color: var(--bad); }
+  label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  #stale { display: none; color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>QuantV on Zynq-7010</h1>
+    <div class="sub" id="summary">connecting</div>
+  </div>
+  <div class="pills">
+    <span class="pill"><span class="dot" id="rvdot"></span><span id="rvpill">RISC-V</span></span>
+    <span class="pill"><span class="dot" id="armdot"></span><span id="armpill">ARM controller</span></span>
+    <span class="pill"><span class="dot off" id="leddot"></span>green LED</span>
+    <span class="pill" id="stale">no response</span>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Clocks</h2>
+    <div class="row">
+      <div><div class="big" id="rvclk">--<small>MHz</small></div><div class="muted">RISC-V core, measured by the ARM</div></div>
+    </div>
+    <table>
+      <tr><td class="k">Configured in the device tree</td><td class="v" id="dtclk">--</td></tr>
+      <tr><td class="k">FCLK0 from the PS clock tree</td><td class="v" id="fclk0">--</td></tr>
+      <tr><td class="k">Measurement window</td><td class="v" id="window">--</td></tr>
+      <tr><td class="k">ARM Cortex-A9</td><td class="v" id="cpuclk">--</td></tr>
+      <tr><td class="k">DDR3</td><td class="v" id="ddrclk">--</td></tr>
+      <tr><td class="k">PHY reference, FCLK3</td><td class="v" id="fclk3">--</td></tr>
+    </table>
+    <div class="note">The ARM times the RISC-V's mtime (core clock / 50) against its own global timer. FCLK0 is also on DATA1 pin 7 for a scope.</div>
+  </section>
+
+  <section>
+    <h2>Zynq die <button id="clear">Reset min/max</button></h2>
+    <div class="row">
+      <div><div class="big" id="temp">--<small>&deg;C</small></div><div class="muted" id="tempmm">min -- / max --</div></div>
+    </div>
+    <div id="temphist">
+      <svg class="spark" id="tempspark" viewBox="0 0 300 44" preserveAspectRatio="none"></svg>
+      <div class="muted" style="margin-top:4px">last 10 minutes, XADC on-chip sensor</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Supply rails</h2>
+    <table>
+      <thead><tr><th>Rail</th><th class="v">Nominal</th><th class="v">Measured</th><th class="v">Offset</th></tr></thead>
+      <tbody id="rails"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>RISC-V Linux</h2>
+    <table>
+      <tr><td class="k">Uptime</td><td class="v" id="uptime">--</td></tr>
+      <tr><td class="k">Load, 1 / 5 / 15 min</td><td class="v" id="load">--</td></tr>
+      <tr><td class="k">CPU busy</td><td class="v" id="busy">--</td></tr>
+      <tr><td class="k">Processes</td><td class="v" id="procs">--</td></tr>
+      <tr><td class="k">Memory used</td><td class="v" id="mem">--</td></tr>
+    </table>
+    <div class="bar" style="margin:8px 0 12px"><i id="membar" style="width:0"></i></div>
+    <svg class="spark" id="cpuspark" viewBox="0 0 300 44" preserveAspectRatio="none"></svg>
+    <div class="muted" style="margin-top:4px">CPU busy, last 10 minutes</div>
+  </section>
+
+  <section>
+    <h2>Network, eth0</h2>
+    <table>
+      <tr><td class="k">Address</td><td class="v" id="ip">--</td></tr>
+      <tr><td class="k">Receive</td><td class="v" id="rx">--</td></tr>
+      <tr><td class="k">Transmit</td><td class="v" id="tx">--</td></tr>
+      <tr><td class="k">Kernel</td><td class="v" id="kernel">--</td></tr>
+      <tr><td class="k">Userland</td><td class="v" id="os">--</td></tr>
+    </table>
+    <div class="note">LiteEth-compatible MAC in the FPGA, IP101GA PHY, 100 Mbit/s MII.</div>
+  </section>
+
+  <section>
+    <h2>ARM board controller</h2>
+    <table>
+      <tr><td class="k">State</td><td class="v" id="armstate">--</td></tr>
+      <tr><td class="k">Running for</td><td class="v" id="armup">--</td></tr>
+      <tr><td class="k">RISC-V heartbeats</td><td class="v" id="hb">--</td></tr>
+      <tr><td class="k">RISC-V reboots</td><td class="v" id="restarts">--</td></tr>
+      <tr><td class="k">Saved boot images</td><td class="v" id="snap">--</td></tr>
+      <tr><td class="k">Last reboot, DDR restore</td><td class="v" id="lastreboot">--</td></tr>
+      <tr><td class="k">ARM faults caught</td><td class="v" id="faults">--</td></tr>
+    </table>
+    <div class="actions">
+      <label class="toggle"><input type="checkbox" id="watchdog"> Watchdog: reboot after 60 s without a heartbeat</label>
+    </div>
+    <div class="actions">
+      <button class="danger" id="reboot">Reboot the RISC-V</button>
+    </div>
+    <div class="note">Bare-metal firmware on Cortex-A9 core 0. Reboot holds the RISC-V in reset, restores its DDR from the copy taken at load time and releases it, about 40 s to a login.</div>
+  </section>
+
+  <section class="wide">
+    <h2>Benchmarks
+      <span style="display:flex;gap:8px">
+        <button id="bquick">Run quick, ~2 min</button>
+        <button id="bfull">Run full with CoreMark, ~5 min</button>
+      </span>
+    </h2>
+    <div class="muted" id="bstate">No run in this session. rvbench measures the core with hand-written RV32 loops.</div>
+    <div class="grid2" id="bresult" style="margin-top:8px"></div>
+  </section>
+
+  <section class="wide">
+    <h2>Kernel log <button id="logbtn">Refresh</button></h2>
+    <pre id="log">loading</pre>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const temps = [], busy = [], HIST = 300;            // 2 s samples, 10 min
+let last = null, lastT = 0, rebooting = false;
+
+const mhz = hz => hz ? (hz / 1e6).toFixed(hz % 1e6 ? 3 : 2) + " MHz" : "--";
+function dur(s) {
+  s = Math.floor(s);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  if (d) return `${d} d ${h} h`;
+  if (h) return `${h} h ${m} min`;
+  if (m) return `${m} min ${s % 60} s`;
+  return `${s} s`;
+}
+const rate = b => b < 1024 ? b.toFixed(0) + " B/s" : b < 1048576 ? (b / 1024).toFixed(1) + " KiB/s" : (b / 1048576).toFixed(2) + " MiB/s";
+
+function spark(el, data, lo, hi, color) {
+  if (data.length < 2) { el.innerHTML = ""; return; }
+  const n = HIST - 1, span = hi - lo || 1;
+  const pts = data.map((v, i) => `${(300 * (i + HIST - data.length) / n).toFixed(1)},${(40 - 36 * (v - lo) / span).toFixed(1)}`);
+  el.innerHTML = `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+}
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+const RAILS = [["VCCINT", "vccint", 1000, "PL core"], ["VCCAUX", "vccaux", 1800, "PL auxiliary"], ["VCCBRAM", "vccbram", 1000, "PL block RAM"],
+  ["VCCPINT", "vccpint", 1000, "PS core"], ["VCCPAUX", "vccpaux", 1800, "PS auxiliary"], ["VCCO_DDR", "vccoddr", 1500, "DDR3 I/O"]];
+
+function render(s) {
+  const rv = s.rv, a = s.arm;
+  const core = rv.core.startsWith("quantv,rv32-ooo") ? "out-of-order" : "";
+  $("summary").textContent = `${core ? core + " core, " : ""}${rv.isa}, ${rv.mmu}, ${rv.hostname}`;
+  $("rvdot").className = "dot ok";
+  $("rvpill").textContent = "RISC-V up " + dur(rv.uptime_s);
+  $("armdot").className = "dot " + (a.online ? "ok" : "bad");
+  $("armpill").textContent = a.online ? "ARM controller online" : "ARM controller not running";
+  $("leddot").className = "dot " + (a.online && a.led ? "ok" : "off");
+
+  $("rvclk").innerHTML = a.rv_hz ? `${(a.rv_hz / 1e6).toFixed(3)}<small>MHz</small>` : `--<small>MHz</small>`;
+  $("dtclk").textContent = mhz(rv.clock_hz);
+  $("fclk0").textContent = mhz(a.fclk0_hz);
+  $("window").textContent = a.rv_hz ? a.rv_window_s + " s" : a.online ? "measuring" : "--";
+  $("cpuclk").textContent = mhz(a.cpu_hz);
+  $("ddrclk").textContent = mhz(a.ddr_hz);
+  $("fclk3").textContent = mhz(a.fclk3_hz);
+
+  if (!a.online) {
+    $("rails").innerHTML = `<tr><td colspan="4" class="muted">Read by the ARM board controller, which is not running.</td></tr>`;
+    $("tempmm").textContent = "the ARM board controller reads the XADC; it is not running";
+  } else if (!a.xadc_ok) {
+    const msg = "The XADC on this board returns zero for every register, through the PS interface and through JTAG alike: its analog supply or reference is not fitted on the EBAZ4205.";
+    $("temp").innerHTML = `n/a<small></small>`;
+    $("tempmm").textContent = "no die temperature on this board";
+    $("rails").innerHTML = `<tr><td colspan="4" class="muted">${msg}</td></tr>`;
+    $("temphist").style.display = "none";
+  } else {
+    $("temp").innerHTML = `${a.temp_c.toFixed(1)}<small>&deg;C</small>`;
+    $("tempmm").textContent = `min ${a.temp_min_c.toFixed(1)} / max ${a.temp_max_c.toFixed(1)} °C`;
+    temps.push(a.temp_c); if (temps.length > HIST) temps.shift();
+    const lo = Math.min(...temps) - 0.5, hi = Math.max(...temps) + 0.5;
+    spark($("tempspark"), temps, lo, hi, css("--accent"));
+    $("rails").innerHTML = RAILS.map(([name, key, nom, what]) => {
+      const mv = a.rails_mv[key], off = (mv - nom) / nom * 100;
+      const cls = Math.abs(off) < 3 ? "delta-good" : Math.abs(off) < 5 ? "delta-warn" : "delta-bad";
+      return `<tr><td title="${what}">${name} <span class="muted">${what}</span></td><td class="v">${(nom / 1000).toFixed(2)} V</td>` +
+        `<td class="v">${(mv / 1000).toFixed(3)} V</td><td class="v ${cls}">${off >= 0 ? "+" : ""}${off.toFixed(1)}%</td></tr>`;
+    }).join("");
+  }
+
+  $("uptime").textContent = dur(rv.uptime_s);
+  $("load").textContent = rv.load.map(x => x.toFixed(2)).join(" / ");
+  $("busy").textContent = rv.cpu_busy.toFixed(0) + "%";
+  $("procs").textContent = rv.procs;
+  const used = rv.mem_total_kb - rv.mem_avail_kb;
+  $("mem").textContent = `${(used / 1024).toFixed(0)} / ${(rv.mem_total_kb / 1024).toFixed(0)} MiB`;
+  $("membar").style.width = (100 * used / rv.mem_total_kb).toFixed(1) + "%";
+  busy.push(rv.cpu_busy); if (busy.length > HIST) busy.shift();
+  spark($("cpuspark"), busy, 0, 100, css("--good"));
+
+  const t = performance.now() / 1000;
+  if (last && t > lastT) {
+    $("rx").textContent = rate((rv.eth0.rx_bytes - last.rv.eth0.rx_bytes) / (t - lastT));
+    $("tx").textContent = rate((rv.eth0.tx_bytes - last.rv.eth0.tx_bytes) / (t - lastT));
+  }
+  $("ip").textContent = rv.eth0.ip || "--";
+  $("kernel").textContent = "Linux " + rv.kernel;
+  $("os").textContent = rv.os;
+
+  $("armstate").textContent = !a.online ? "not running" : ["", "copying images", "running", "rebooting the RISC-V"][a.state] || a.state;
+  $("armup").textContent = a.online ? dur(a.uptime_s) : "--";
+  $("hb").textContent = a.online ? `${a.heartbeats}, ${a.alive ? "receiving" : "none for 5 s"}` : "--";
+  $("restarts").textContent = a.online ? a.restarts : "--";
+  $("snap").textContent = a.online ? `${(a.snapshot_bytes / 1048576).toFixed(0)} MiB, copied in ${(a.snapshot_ms / 1000).toFixed(1)} s` : "--";
+  $("lastreboot").textContent = a.online && a.restarts ? (a.last_reboot_ms / 1000).toFixed(1) + " s" : "--";
+  const hex = v => "0x" + (v >>> 0).toString(16).padStart(8, "0");
+  $("faults").textContent = !a.online ? "--" : a.faults ? `${a.faults}, last at ${hex(a.fault_pc)} on ${hex(a.fault_addr)}` : "none";
+  $("watchdog").checked = a.watchdog;
+  $("watchdog").disabled = $("reboot").disabled = !a.online;
+  $("clear").disabled = !a.online || !a.xadc_ok;
+  last = s; lastT = t;
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    const s = await r.json();
+    $("stale").style.display = "none";
+    if (rebooting && s.rv.uptime_s < 120) rebooting = false;
+    render(s);
+    benchButtons(s.bench.running);
+  } catch (e) {
+    $("stale").style.display = "inline-flex";
+    $("stale").textContent = rebooting ? "RISC-V rebooting" : "no response";
+    $("rvdot").className = "dot bad";
+  }
+}
+
+async function post(path) { const r = await fetch(path, { method: "POST" }); return r.json(); }
+
+$("reboot").onclick = async () => {
+  if (!confirm("Reboot the RISC-V? Linux stops at once; the ARM restores its memory and starts it again.")) return;
+  rebooting = true;
+  try { await post("/api/reboot"); } catch (e) { /* the connection drops with the reboot */ }
+};
+$("watchdog").onchange = e => post("/api/watchdog?on=" + (e.target.checked ? 1 : 0));
+$("clear").onclick = () => post("/api/clear");
+
+function benchButtons(running) { $("bquick").disabled = $("bfull").disabled = running; }
+$("bquick").onclick = () => startBench("quick");
+$("bfull").onclick = () => startBench("full");
+let benchTimer = null;
+async function startBench(mode) {
+  benchButtons(true);
+  await post("/api/bench?mode=" + mode);
+  pollBench();
+}
+async function pollBench() {
+  clearTimeout(benchTimer);
+  let b;
+  try { b = await (await fetch("/api/bench", { cache: "no-store" })).json(); } catch (e) { benchTimer = setTimeout(pollBench, 4000); return; }
+  if (b.running) {
+    const lines = b.text.trim().split("\n");
+    $("bstate").textContent = `Running ${b.mode}, ${b.elapsed_s} s: ${lines[lines.length - 1].trim()}`;
+    benchTimer = setTimeout(pollBench, 3000);
+    return;
+  }
+  benchButtons(false);
+  if (!b.result) return;
+  const r = b.result;
+  $("bstate").textContent = `${r.core}, ${r.isa}, ${(r.clock_hz / 1e6).toFixed(0)} MHz, Linux ${r.kernel}`;
+  const groups = {};
+  for (const x of r.results) (groups[x.section] = groups[x.section] || []).push(x);
+  const names = { pipe: "Pipeline", branch: "Branches", mem: "Memory", atomic: "Atomics", kernel: "Linux", coremark: "CoreMark" };
+  const fmt = x => x.unit === "cycles" ? x.value.toFixed(2) + " cycles" : x.unit === "us" ? x.value.toFixed(1) + " us" :
+    x.unit === "MB/s" ? x.value.toFixed(1) + " MB/s" : x.value.toFixed(x.value < 10 ? 3 : 1) + " " + x.unit;
+  $("bresult").innerHTML = Object.entries(groups).map(([k, rows]) =>
+    `<table><tr><td colspan="2" class="sect">${names[k] || k}</td></tr>` +
+    rows.map(x => `<tr><td>${x.name}</td><td class="v">${fmt(x)}</td></tr>`).join("") + "</table>").join("");
+}
+
+async function loadLog() {
+  try {
+    const t = await (await fetch("/api/log", { cache: "no-store" })).text();
+    const el = $("log");
+    el.textContent = t.trim().split("\n").slice(-80).map(l => l.replace(/^<\d>/, "")).join("\n");
+    el.scrollTop = el.scrollHeight;
+  } catch (e) { /* keep the old text */ }
+}
+$("logbtn").onclick = loadLog;
+
+poll(); setInterval(poll, 2000);
+loadLog(); setInterval(loadLog, 15000);
+pollBench();
+</script>
+</body>
+</html>

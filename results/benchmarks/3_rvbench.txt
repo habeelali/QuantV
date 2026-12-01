@@ -1,0 +1,62 @@
+rvbench  quantv rv32, rv32ima_zicsr_zifencei, 50 MHz
+Linux 6.12.0, 0.20 s per test, best of 3, load 0.43
+
+Pipeline                                   cycles     ns/op
+  add, dependent chain                       1.06      21.2   latency
+  add, 4 independent chains                  1.07      21.4   IPC 0.93
+  srli, dependent chain                      1.07      21.3   latency
+  mul, dependent chain                       4.37      87.5   latency
+  mul, 4 independent                         4.36      87.2   IPC 0.23
+  mulh + addi, dependent pair                4.39      87.7   latency of the pair
+  divu, 32-bit dividend                     38.09     761.7   occupancy
+  divu, 7-bit dividend                      10.91     218.1   occupancy, early out
+
+Branches                                   cycles     ns/op
+  taken, predicted                           1.16      23.1   per branch
+  not taken                                  1.15      23.1   per branch
+  data branch, always taken                 10.31     206.3   per loop iteration
+  data branch, random 50%                   13.70     274.1   per loop iteration
+  mispredict penalty                          5.8             estimate from the two rows above
+  call + return                              6.95     139.0   no return-address stack
+
+Load latency by working set               best cycles  worst
+     2 KiB    #####                          3.09      5.16
+     4 KiB    #####                          3.08      5.17
+     8 KiB    #######                        5.17     31.36
+    16 KiB    ##############                24.39     31.91
+    32 KiB    ###############               31.78     34.25
+    64 KiB    ################              39.53     39.86
+   256 KiB    #################             45.69     45.76
+     1 MiB    #################             49.07     49.46
+     4 MiB    #################             55.44     68.84
+  L1 D$ 8 KiB, D-TLB 8 entries (32 KiB reach), then DDR3. Best and worst of
+  4 page placements: physically indexed, direct-mapped caches.
+
+Bandwidth                                   best MB/s  worst
+  read (lw x8 per line), 4 KiB, in L1        60.4      60.1
+  write (sw x8 per line), 4 KiB, in L1       45.7      45.6
+  memcpy (libc), 4 KiB, in L1                20.3      13.6
+  memset (libc), 4 KiB, in L1                43.2      42.6
+  read (lw x8 per line), 4 MiB, DDR3         30.0      24.3
+  write (sw x8 per line), 4 MiB, DDR3        45.7      45.6
+  memcpy (libc), 4 MiB, DDR3                 12.6      11.5
+  memset (libc), 4 MiB, DDR3                 46.0      45.5
+
+Store to load                              cycles     ns/op
+  sw then lw, same word                     10.84     216.7   per pair, no forwarding
+
+Atomics, uncontended                       cycles     ns/op
+  amoadd.w                                   7.77     155.4   throughput
+  lr.w / addi / sc.w loop                   27.86     557.3   per increment
+
+Linux                                                     us
+  system call (getppid)                     48.86
+  pipe round trip, 2 processes             2119.6
+  fork + exit + wait                        27658
+  page fault, anonymous 4 KiB               482.0
+
+CoreMark                                
+  running /tmp/coremark, about 20 s
+  iterations per second                     72.54
+  CoreMark/MHz                              1.451
+

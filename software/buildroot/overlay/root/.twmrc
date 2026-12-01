@@ -1,0 +1,32 @@
+# rv32 board twm: never grab the X server (a grab freezes every other client,
+# including the framebuffer mirror), move windows opaquely, no Alt bindings.
+NoGrabServer
+OpaqueMove
+RandomPlacement
+NoMenuShadows
+BorderWidth 2
+Color
+{
+    BorderColor "slategrey"
+    DefaultBackground "rgb:2/a/9"
+    DefaultForeground "gray85"
+    TitleBackground "rgb:2/a/9"
+    TitleForeground "gray85"
+    MenuBackground "rgb:2/a/9"
+    MenuForeground "gray85"
+    MenuTitleBackground "gray70"
+    MenuTitleForeground "rgb:2/a/9"
+}
+Function "move-or-raise" { f.move f.deltastop f.raise }
+Button1 = : root : f.menu "main"
+Button1 = : title : f.function "move-or-raise"
+Button2 = : title : f.raiselower
+Button3 = : title : f.iconify
+Button1 = : icon : f.iconify
+menu "main"
+{
+    "rv32"          f.title
+    "New xterm"     f.exec "xterm &"
+    "Refresh"       f.refresh
+    "Restart twm"   f.restart
+}
